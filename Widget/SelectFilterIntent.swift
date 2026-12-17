@@ -20,6 +20,12 @@ struct SelectFilterIntent: WidgetConfigurationIntent {
     @Parameter(title: "JQL", default: "assignee = currentUser() AND resolution = Unresolved ORDER BY priority DESC, updated DESC")
     var jql: String
 
+    @Parameter(title: "Name", description: "Shown as the widget title. Leave empty for the default.", default: "")
+    var name: String
+
+    @Parameter(title: "Show assignee icon", description: "Show each ticket's assignee avatar (or initials) in the list.", default: false)
+    var showAssignee: Bool
+
     @Parameter(title: "Layout", default: .automatic)
     var layout: LayoutStyle
 }

@@ -54,3 +54,9 @@ public func isOverdue(_ due: Date, now: Date, calendar: Calendar = .current) -> 
     let t = calendar.dateComponents([.year, .month, .day], from: now)
     return (d.year!, d.month!, d.day!) < (t.year!, t.month!, t.day!)
 }
+
+/// The title a widget shows: the user's custom name (trimmed, at most 40 characters) or the fallback.
+public func displayName(_ raw: String, fallback: String) -> String {
+    let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    return t.isEmpty ? fallback : String(t.prefix(40))
+}

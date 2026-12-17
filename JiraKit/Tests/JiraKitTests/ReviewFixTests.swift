@@ -48,3 +48,19 @@ final class ReviewFixTests: XCTestCase {
         XCTAssertEqual(effectiveJQL("  project = A "), "project = A")
     }
 }
+
+final class DisplayNameTests: XCTestCase {
+    func testEmptyAndWhitespaceUseFallback() {
+        XCTAssertEqual(displayName("", fallback: "Jira"), "Jira")
+        XCTAssertEqual(displayName("   \n ", fallback: "Jira"), "Jira")
+    }
+
+    func testTrimsCustomName() {
+        XCTAssertEqual(displayName("  My sprint  ", fallback: "Jira"), "My sprint")
+    }
+
+    func testCapsLengthAtForty() {
+        let long = String(repeating: "Α", count: 60)
+        XCTAssertEqual(displayName(long, fallback: "Jira").count, 40)
+    }
+}

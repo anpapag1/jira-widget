@@ -27,3 +27,8 @@ Taps: macOS delivers widget links to the app, which forwards links on your own J
 ## Menu bar app
 The app runs as a menu bar item only (no Dock icon) and starts at login. The menu has Settings, Refresh Widgets, Open Jira, Start at Login and Quit. Install a build with:
 `killall JiraWidget; cp -R ~/Library/Developer/Xcode/DerivedData/JiraWidget-*/Build/Products/Debug/JiraWidget.app ~/Applications/ && open ~/Applications/JiraWidget.app`
+
+## Widget options and sizes
+- Edit Widget: JQL, Name (custom title), Show assignee icon, Layout.
+- Sizes: small, medium, large, extra large (two columns) and extra large portrait (macOS 27+).
+- If macOS shows an old set of sizes in the gallery, bump `CURRENT_PROJECT_VERSION` in `project.yml`, regenerate and reinstall; macOS caches widget descriptions per build number.

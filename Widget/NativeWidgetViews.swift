@@ -10,7 +10,8 @@ struct NativeWidgetView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetRenderingMode) private var renderingMode
 
-    private var roomy: Bool { family == .systemLarge || family == .systemExtraLarge }
+    private var roomy: Bool { family.isRoomy }
+    private var portrait: Bool { family.isExtraLargePortrait }
     private var showSummary: Bool {
         switch entry.layout {
         case .summary: true
@@ -48,13 +49,13 @@ struct NativeWidgetView: View {
     @ViewBuilder
     private func summary(total: Int, top: JiraIssue?) -> some View {
         let wide = family != .systemSmall
-        let content = HStack(alignment: .bottom, spacing: 12) {
+        let content = (portrait ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 12))) {
             VStack(alignment: .leading, spacing: 0) {
                 Image(systemName: "checklist").font(.title3).foregroundStyle(.tint).widgetAccentable()
                 Spacer(minLength: 0)
                 Text("\(total)").font(.system(size: wide ? 54 : 46, weight: .semibold, design: .rounded))
                     .minimumScaleFactor(0.6).lineLimit(1)
-                Text(entry.jql == defaultJQL ? "My Issues" : "Issues")
+                Text(displayName(entry.name, fallback: entry.jql == defaultJQL ? "My Issues" : "Issues"))
                     .font(.system(size: wide ? 17 : 14, weight: .medium)).foregroundStyle(.secondary)
             }
             if wide {
@@ -78,24 +79,44 @@ struct NativeWidgetView: View {
         let shown = Array(issues.dropFirst(entry.page * per).prefix(per))
         VStack(alignment: .leading, spacing: 0) {
             header(total: total)
-            ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
+            rowsBody(shown)
+            Spacer(minLength: 0)
+        }
+    }
+
+
+    @ViewBuilder
+    private func rowsBody(_ shown: [JiraIssue]) -> some View {
+        if family == .systemExtraLarge {
+            let half = (shown.count + 1) / 2
+            HStack(alignment: .top, spacing: 20) {
+                column(Array(shown.prefix(half)))
+                column(Array(shown.dropFirst(half)))
+            }
+        } else {
+            column(shown)
+        }
+    }
+
+    @ViewBuilder
+    private func column(_ rows: [JiraIssue]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.element.key) { idx, issue in
                 if idx > 0 { Divider() }
                 row(issue)
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .top)
     }
 
     @ViewBuilder
     private func header(total: Int) -> some View {
         let brand = HStack(spacing: 6) {
             Image(systemName: "checklist").foregroundStyle(.tint).widgetAccentable()
-            Text("Issues").font(.headline)
+            Text(displayName(entry.name, fallback: "Issues")).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
             Text("\(total)").font(.subheadline).foregroundStyle(.secondary)
             Spacer(minLength: 0)
         }
-        let open = Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-            .foregroundStyle(.tertiary).frame(width: 18, height: 24)
         HStack(spacing: 6) {
             if let site = entry.site {
                 Link(destination: filterURL(site: site, jql: entry.jql)) { brand.contentShape(Rectangle()) }
@@ -105,9 +126,6 @@ struct NativeWidgetView: View {
                         tint: .accentColor, fill: Color.primary.opacity(0.1))
                     .widgetAccentable()
             }
-            if let site = entry.site {
-                Link(destination: filterURL(site: site, jql: entry.jql)) { open.contentShape(Rectangle()) }
-            } else { open }
         }
         .padding(.bottom, 4)
     }
@@ -118,6 +136,25 @@ struct NativeWidgetView: View {
 
     private func priorityColor(_ symbol: String) -> Color {
         symbol.hasPrefix("chevron.up") ? .red : symbol == "equal" ? .orange : .blue
+    }
+
+
+    /// Assignee icon: the downloaded avatar, else initials, else a placeholder person.
+    @ViewBuilder
+    private func assigneeBadge(_ i: JiraIssue) -> some View {
+        if entry.showAssignee {
+            let size: CGFloat = roomy ? 22 : 18
+            if let data = entry.avatars[i.key], let img = NSImage(data: data) {
+                Image(nsImage: img).resizable().widgetAccentedRenderingMode(.desaturated)
+                    .scaledToFill().frame(width: size, height: size).clipShape(Circle())
+            } else if let a = i.assigneeInitials {
+                Text(a).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Color.white)
+                    .frame(width: size, height: size).background(Color.accentColor, in: Circle())
+            } else {
+                Image(systemName: "person.crop.circle.dashed").font(.system(size: size * 0.9))
+                    .foregroundStyle(Color.secondary).frame(width: size, height: size)
+            }
+        }
     }
 
     @ViewBuilder
@@ -140,6 +177,7 @@ struct NativeWidgetView: View {
                 Text(i.summary).font(.system(size: roomy ? 11 : 10.5)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
+            assigneeBadge(i)
             Text(i.status).font(.caption2.weight(.medium)).lineLimit(1)
                 .padding(.horizontal, 7).padding(.vertical, 2)
                 .background(renderingMode == .fullColor ? Color.primary.opacity(0.08) : Color.primary.opacity(0.22), in: Capsule())

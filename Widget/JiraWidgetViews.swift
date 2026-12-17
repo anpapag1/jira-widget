@@ -10,7 +10,8 @@ struct JiraWidgetView: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
     private var accented: Bool { renderingMode != .fullColor }
 
-    private var big: Bool { family == .systemLarge }
+    private var big: Bool { family.isRoomy }
+    private var portrait: Bool { family.isExtraLargePortrait }
     private var showSummary: Bool {
         switch entry.layout {
         case .summary: true
@@ -47,9 +48,9 @@ struct JiraWidgetView: View {
 
     @ViewBuilder
     private func summary(total: Int, top: JiraIssue?) -> some View {
-        let label = entry.jql == defaultJQL ? "My Issues" : "Issues"
+        let label = displayName(entry.name, fallback: entry.jql == defaultJQL ? "My Issues" : "Issues")
         let wide = family != .systemSmall
-        let content = HStack(alignment: .bottom, spacing: 12) {
+        let content = (portrait ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 12))) {
             VStack(alignment: .leading, spacing: 0) {
                 JiraMark().frame(width: 30, height: 30)
                 Spacer(minLength: 0)
@@ -77,24 +78,45 @@ struct JiraWidgetView: View {
         let shown = Array(issues.dropFirst(entry.page * per).prefix(per))
         VStack(alignment: .leading, spacing: 0) {
             header
-            ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
-                if idx > 0 { Jira.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
-                row(issue)
-            }
+            rowsBody(shown)
             Spacer(minLength: 0)
             if big { footer }
         }
+    }
+
+
+    @ViewBuilder
+    private func rowsBody(_ shown: [JiraIssue]) -> some View {
+        if family == .systemExtraLarge {
+            let half = (shown.count + 1) / 2
+            HStack(alignment: .top, spacing: 20) {
+                column(Array(shown.prefix(half)))
+                column(Array(shown.dropFirst(half)))
+            }
+        } else {
+            column(shown)
+        }
+    }
+
+    @ViewBuilder
+    private func column(_ rows: [JiraIssue]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.element.key) { idx, issue in
+                if idx > 0 { Jira.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
+                row(issue)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .top)
     }
 
     @ViewBuilder
     private var header: some View {
         let brand = HStack(spacing: 8) {
             JiraMark().frame(width: big ? 26 : 22, height: big ? 26 : 22)
-            Text("Jira").font(.system(size: big ? 21 : 18, weight: .semibold)).foregroundStyle(Jira.text)
+            Text(displayName(entry.name, fallback: "Jira")).font(.system(size: big ? 21 : 18, weight: .semibold))
+                .foregroundStyle(Jira.text).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
         }
-        let open = Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(Jira.subtle).frame(width: 18, height: 24)
         HStack(spacing: 6) {
             if let site = entry.site {
                 Link(destination: filterURL(site: site, jql: entry.jql)) { brand.contentShape(Rectangle()) }
@@ -103,9 +125,6 @@ struct JiraWidgetView: View {
                 PageNav(key: entry.pageKey, page: entry.page, pages: entry.pages,
                         tint: Jira.blue, fill: accented ? Color.primary.opacity(0.18) : Jira.blue.opacity(0.12))
             }
-            if let site = entry.site {
-                Link(destination: filterURL(site: site, jql: entry.jql)) { open.contentShape(Rectangle()) }
-            } else { open }
         }
         .padding(.bottom, big ? 6 : 3)
     }
@@ -132,6 +151,25 @@ struct JiraWidgetView: View {
         }
     }
 
+
+    /// Assignee icon: the downloaded avatar, else initials, else a placeholder person.
+    @ViewBuilder
+    private func assigneeBadge(_ i: JiraIssue) -> some View {
+        if entry.showAssignee {
+            let size: CGFloat = big ? 22 : 18
+            if let data = entry.avatars[i.key], let img = NSImage(data: data) {
+                Image(nsImage: img).resizable().widgetAccentedRenderingMode(.desaturated)
+                    .scaledToFill().frame(width: size, height: size).clipShape(Circle())
+            } else if let a = i.assigneeInitials {
+                Text(a).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Color.white)
+                    .frame(width: size, height: size).background(Jira.blue, in: Circle())
+            } else {
+                Image(systemName: "person.crop.circle.dashed").font(.system(size: size * 0.9))
+                    .foregroundStyle(Jira.subtle).frame(width: size, height: size)
+            }
+        }
+    }
+
     @ViewBuilder
     private func row(_ i: JiraIssue) -> some View {
         let c = Jira.status(i.statusCategory)
@@ -152,6 +190,7 @@ struct JiraWidgetView: View {
                 Text(i.summary).font(.system(size: big ? 11 : 10.5)).foregroundStyle(Jira.text.opacity(0.85)).lineLimit(1)
             }
             Spacer(minLength: 4)
+            assigneeBadge(i)
             pill(i)
         }
         .padding(.vertical, big ? 5 : 4)

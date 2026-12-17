@@ -19,7 +19,7 @@ struct JiraFilterWidget: Widget {
         }
         .configurationDisplayName("Jira filter")
         .description("Shows the results of a JQL query.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies(supportedWidgetFamilies())
     }
 }
 
@@ -32,6 +32,6 @@ struct JiraNativeWidget: Widget {
         }
         .configurationDisplayName("Jira filter (native look)")
         .description("The same JQL results in the standard macOS widget style.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
+        .supportedFamilies(supportedWidgetFamilies())
     }
 }

@@ -9,6 +9,9 @@ struct JiraEntry: TimelineEntry {
     let site: URL?
     let content: WidgetContent
     var layout: LayoutStyle = .automatic
+    var name: String = ""
+    var showAssignee: Bool = false
+    var avatars: [String: Data] = [:]
     var history: [Int] = []
     var page: Int = 0
     var pages: Int = 1
@@ -59,7 +62,12 @@ struct JiraTimelineProvider: AppIntentTimelineProvider {
         case .empty: history = HistoryStore().record(count: 0, key: key, now: .now)
         case .error: break
         }
+        var avatars: [String: Data] = [:]
+        if cfg.showAssignee, isList, case .issues(let all, _) = content, let creds = widgetStore.load() {
+            let visible = Array(all.dropFirst(page * perPage).prefix(perPage))
+            avatars = await fetchAvatars(for: visible, credentials: creds)
+        }
         return JiraEntry(date: .now, jql: jql, site: widgetStore.load()?.site, content: content,
-                         layout: cfg.layout, history: history, page: page, pages: pages, pageKey: pageKey)
+                         layout: cfg.layout, name: cfg.name, showAssignee: cfg.showAssignee, avatars: avatars, history: history, page: page, pages: pages, pageKey: pageKey)
     }
 }

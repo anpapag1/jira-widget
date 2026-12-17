@@ -101,12 +101,31 @@ struct Sparkline: View {
     }
 }
 
-/// One place for how many rows each family fetches and shows.
-func rowLimit(for family: WidgetFamily) -> Int {
-    switch family {
-    case .systemSmall: 1
-    case .systemMedium: 3
-    case .systemExtraLarge: 8
-    default: 6
+extension WidgetFamily {
+    /// Extra large portrait only exists from macOS 27.
+    var isExtraLargePortrait: Bool {
+        if #available(macOS 27, *) { return self == .systemExtraLargePortrait }
+        return false
     }
+
+    /// Large, extra large and extra large portrait get the roomy layout.
+    var isRoomy: Bool { self == .systemLarge || self == .systemExtraLarge || isExtraLargePortrait }
+}
+
+/// One place for how many tickets each family shows per page.
+func rowLimit(for family: WidgetFamily) -> Int {
+    if family.isExtraLargePortrait { return 13 }
+    switch family {
+    case .systemSmall: return 1
+    case .systemMedium: return 3
+    case .systemExtraLarge: return 12   // two columns of 6
+    default: return 6
+    }
+}
+
+/// Every size both widgets offer.
+func supportedWidgetFamilies() -> [WidgetFamily] {
+    var f: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge]
+    if #available(macOS 27, *) { f.append(.systemExtraLargePortrait) }
+    return f
 }

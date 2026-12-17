@@ -8,11 +8,13 @@ public struct JiraIssue: Equatable, Sendable {
     public let priority: String?
     public let assigneeInitials: String?
     public let dueDate: Date?
+    public let assigneeAvatarURL: URL?
 
     public init(key: String, summary: String, status: String, statusCategory: String = "new", priority: String?,
-                assigneeInitials: String?, dueDate: Date?) {
+                assigneeInitials: String?, dueDate: Date?, assigneeAvatarURL: URL? = nil) {
         self.key = key; self.summary = summary; self.status = status; self.statusCategory = statusCategory
         self.priority = priority; self.assigneeInitials = assigneeInitials; self.dueDate = dueDate
+        self.assigneeAvatarURL = assigneeAvatarURL
     }
 }
 
@@ -30,7 +32,7 @@ private struct SearchDTO: Decodable {
         struct Fields: Decodable {
             struct Named: Decodable { let name: String?; let statusCategory: Category? }
             struct Category: Decodable { let key: String? }
-            struct Person: Decodable { let displayName: String? }
+            struct Person: Decodable { let displayName: String?; let avatarUrls: [String: String]? }
             let summary: String?
             let status: Named?
             let priority: Named?
@@ -66,7 +68,8 @@ public func parseSearchResponse(_ data: Data) throws -> SearchResult {
                   statusCategory: i.fields.status?.statusCategory?.key ?? "new",
                   priority: i.fields.priority?.name,
                   assigneeInitials: i.fields.assignee?.displayName.flatMap(initials),
-                  dueDate: i.fields.duedate.flatMap(parseDueDate))
+                  dueDate: i.fields.duedate.flatMap(parseDueDate),
+                  assigneeAvatarURL: i.fields.assignee?.avatarUrls?["48x48"].flatMap(URL.init(string:)))
     }
     return SearchResult(issues: issues, total: dto.total)
 }
