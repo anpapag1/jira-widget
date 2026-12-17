@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var atLogin = LoginItem.isEnabled
     @State private var notify = NotificationMonitor.shared.isEnabled
     @State private var notifyDenied = false
+    @State private var reloadTask: Task<Void, Never>?
     @State private var defaultTheme = WidgetTheme.jiraBlue
 
     private let accent = Color(red: 0.09, green: 0.41, blue: 0.86)
@@ -191,7 +192,13 @@ struct SettingsView: View {
     private func chooseTheme(_ theme: WidgetTheme) {
         defaultTheme = theme
         try? sharedPrefs.save(Preferences(defaultTheme: theme.rawValue))
-        WidgetCenter.shared.reloadAllTimelines()
+        // macOS throttles reload requests, so wait until the clicking stops and ask once.
+        reloadTask?.cancel()
+        reloadTask = Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 
     private func loadExisting() {
