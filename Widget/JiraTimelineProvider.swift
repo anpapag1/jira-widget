@@ -11,6 +11,7 @@ struct JiraEntry: TimelineEntry {
     var layout: LayoutStyle = .automatic
     var name: String = ""
     var showAssignee: Bool = false
+    var theme: WidgetTheme = .jiraBlue
     var avatars: [String: Data] = [:]
     var history: [Int] = []
     var page: Int = 0
@@ -68,6 +69,6 @@ struct JiraTimelineProvider: AppIntentTimelineProvider {
             avatars = await fetchAvatars(for: visible, credentials: creds)
         }
         return JiraEntry(date: .now, jql: jql, site: widgetStore.load()?.site, content: content,
-                         layout: cfg.layout, name: cfg.name, showAssignee: cfg.showAssignee, avatars: avatars, history: history, page: page, pages: pages, pageKey: pageKey)
+                         layout: cfg.layout, name: cfg.name, showAssignee: cfg.showAssignee, theme: cfg.theme, avatars: avatars, history: history, page: page, pages: pages, pageKey: pageKey)
     }
 }

@@ -26,6 +26,9 @@ struct SelectFilterIntent: WidgetConfigurationIntent {
     @Parameter(title: "Show assignee icon", description: "Show each ticket's assignee avatar (or initials) in the list.", default: false)
     var showAssignee: Bool
 
+    @Parameter(title: "Theme", description: "Colors for the Jira-styled widget.", default: .jiraBlue)
+    var theme: WidgetTheme
+
     @Parameter(title: "Layout", default: .automatic)
     var layout: LayoutStyle
 }

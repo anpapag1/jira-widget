@@ -15,7 +15,7 @@ struct JiraFilterWidget: Widget {
         AppIntentConfiguration(kind: "JiraFilterWidget", intent: SelectFilterIntent.self,
                                provider: JiraTimelineProvider()) { entry in
             JiraWidgetView(entry: entry)
-                .containerBackground(for: .widget) { Jira.surface }
+                .containerBackground(for: .widget) { entry.theme.palette.surface }
         }
         .configurationDisplayName("Jira filter")
         .description("Shows the results of a JQL query.")

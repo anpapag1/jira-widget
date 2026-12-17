@@ -12,6 +12,7 @@ struct JiraWidgetView: View {
 
     private var big: Bool { family.isRoomy }
     private var portrait: Bool { family.isExtraLargePortrait }
+    private var pal: JiraPalette { entry.theme.palette }
     private var showSummary: Bool {
         switch entry.layout {
         case .summary: true
@@ -38,8 +39,8 @@ struct JiraWidgetView: View {
 
     private func message(_ text: String, system: String) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: system).font(.title2).foregroundStyle(Jira.blue)
-            Text(text).font(.callout).foregroundStyle(Jira.subtle).multilineTextAlignment(.center)
+            Image(systemName: system).font(.title2).foregroundStyle(pal.blue)
+            Text(text).font(.callout).foregroundStyle(pal.subtle).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -54,12 +55,12 @@ struct JiraWidgetView: View {
             VStack(alignment: .leading, spacing: 0) {
                 JiraMark().frame(width: 30, height: 30)
                 Spacer(minLength: 0)
-                Text("\(total)").font(.system(size: wide ? 56 : 48, weight: .regular)).foregroundStyle(Jira.text)
+                Text("\(total)").font(.system(size: wide ? 56 : 48, weight: .regular)).foregroundStyle(pal.text)
                     .minimumScaleFactor(0.6).lineLimit(1)
-                Text(label).font(.system(size: wide ? 19 : 15, weight: .regular)).foregroundStyle(Jira.text)
+                Text(label).font(.system(size: wide ? 19 : 15, weight: .regular)).foregroundStyle(pal.text)
             }
             if wide {
-                Sparkline(values: entry.history.count > 1 ? entry.history : [total, total])
+                Sparkline(values: entry.history.count > 1 ? entry.history : [total, total], color: pal.blue)
                     .frame(maxWidth: .infinity, maxHeight: big ? 120 : 70)
                     .padding(.bottom, 6)
             }
@@ -102,7 +103,7 @@ struct JiraWidgetView: View {
     private func column(_ rows: [JiraIssue]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.key) { idx, issue in
-                if idx > 0 { Jira.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
+                if idx > 0 { pal.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
                 row(issue)
             }
         }
@@ -114,7 +115,7 @@ struct JiraWidgetView: View {
         let brand = HStack(spacing: 8) {
             JiraMark().frame(width: big ? 26 : 22, height: big ? 26 : 22)
             Text(displayName(entry.name, fallback: "Jira")).font(.system(size: big ? 21 : 18, weight: .semibold))
-                .foregroundStyle(Jira.text).lineLimit(1).minimumScaleFactor(0.7)
+                .foregroundStyle(pal.text).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
         }
         HStack(spacing: 6) {
@@ -123,7 +124,7 @@ struct JiraWidgetView: View {
             } else { brand }
             if entry.pages > 1 {
                 PageNav(key: entry.pageKey, page: entry.page, pages: entry.pages,
-                        tint: Jira.blue, fill: accented ? Color.primary.opacity(0.18) : Jira.blue.opacity(0.12))
+                        tint: pal.blue, fill: accented ? Color.primary.opacity(0.18) : pal.blue.opacity(0.12))
             }
         }
         .padding(.bottom, big ? 6 : 3)
@@ -131,14 +132,14 @@ struct JiraWidgetView: View {
 
     @ViewBuilder
     private var footer: some View {
-        let content = Text("Open Jira").font(.system(size: 13, weight: .semibold)).foregroundStyle(Jira.blue)
+        let content = Text("Open Jira").font(.system(size: 13, weight: .semibold)).foregroundStyle(pal.blue)
             .frame(maxWidth: .infinity).padding(.top, 4)
         if let site = entry.site { Link(destination: site) { content.contentShape(Rectangle()) } } else { content }
     }
 
     @ViewBuilder
     private func pill(_ i: JiraIssue) -> some View {
-        let c = Jira.status(i.statusCategory)
+        let c = pal.status(i.statusCategory)
         let label = Text(i.status)
             .font(.system(size: big ? 11 : 10, weight: .semibold))
             .lineLimit(1)
@@ -162,32 +163,32 @@ struct JiraWidgetView: View {
                     .scaledToFill().frame(width: size, height: size).clipShape(Circle())
             } else if let a = i.assigneeInitials {
                 Text(a).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Color.white)
-                    .frame(width: size, height: size).background(Jira.blue, in: Circle())
+                    .frame(width: size, height: size).background(pal.blue, in: Circle())
             } else {
                 Image(systemName: "person.crop.circle.dashed").font(.system(size: size * 0.9))
-                    .foregroundStyle(Jira.subtle).frame(width: size, height: size)
+                    .foregroundStyle(pal.subtle).frame(width: size, height: size)
             }
         }
     }
 
     @ViewBuilder
     private func row(_ i: JiraIssue) -> some View {
-        let c = Jira.status(i.statusCategory)
+        let c = pal.status(i.statusCategory)
         let content = HStack(spacing: 9) {
             RoundedRectangle(cornerRadius: 3).fill(c.dot).frame(width: 11, height: 11)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
-                    Text(i.key).font(.system(size: big ? 13 : 12, weight: .bold)).foregroundStyle(Jira.text)
+                    Text(i.key).font(.system(size: big ? 13 : 12, weight: .bold)).foregroundStyle(pal.text)
                     if let p = Jira.priority(i.priority) {
                         Image(systemName: p.symbol).font(.system(size: 8, weight: .heavy)).foregroundStyle(p.color)
                     }
                     if let d = i.dueDate {
                         Text(d, format: Date.FormatStyle(timeZone: utc).month(.abbreviated).day())
                             .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(isOverdue(d, now: entry.date) ? Jira.overdue : Jira.subtle)
+                            .foregroundStyle(isOverdue(d, now: entry.date) ? pal.overdue : pal.subtle)
                     }
                 }
-                Text(i.summary).font(.system(size: big ? 11 : 10.5)).foregroundStyle(Jira.text.opacity(0.85)).lineLimit(1)
+                Text(i.summary).font(.system(size: big ? 11 : 10.5)).foregroundStyle(pal.text.opacity(0.85)).lineLimit(1)
             }
             Spacer(minLength: 4)
             assigneeBadge(i)
