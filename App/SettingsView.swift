@@ -34,7 +34,7 @@ struct SettingsView: View {
 
     private func loadExisting() {
         guard let c = sharedStore.load() else { return }
-        site = c.site.host() ?? ""; email = c.email; token = c.apiToken
+        site = (c.site.host() ?? "") + (c.site.port.map { ":\($0)" } ?? ""); email = c.email; token = c.apiToken
     }
 
     private func current() -> Credentials? {
@@ -58,7 +58,7 @@ struct SettingsView: View {
         guard let c = current() else { return }
         busy = true; defer { busy = false }
         do {
-            let r = try await JiraClient(credentials: c).search(jql: "ORDER BY created DESC", maxResults: 1)
+            let r = try await JiraClient(credentials: c).search(jql: "created >= -3650d ORDER BY created DESC", maxResults: 1)
             message = "Connected. Latest issue: \(r.issues.first?.key ?? "none")."
         } catch let e as JiraError { message = e.userMessage }
         catch { message = JiraError.offline.userMessage }

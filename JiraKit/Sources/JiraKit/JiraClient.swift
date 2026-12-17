@@ -33,17 +33,29 @@ public struct JiraClient: Sendable {
         self.credentials = credentials; self.transport = transport
     }
 
+    public func approximateCount(jql: String) async throws -> Int {
+        let data = try await post("rest/api/3/search/approximate-count", body: ["jql": jql])
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let n = obj["count"] as? Int else { throw JiraError.decoding }
+        return n
+    }
+
     public func search(jql: String, maxResults: Int) async throws -> SearchResult {
-        var req = URLRequest(url: credentials.site.appendingPathComponent("rest/api/3/search/jql"))
+        let body: [String: Any] = [
+            "jql": jql, "maxResults": maxResults,
+            "fields": ["summary", "status", "priority", "assignee", "duedate"],
+        ]
+        let data = try await post("rest/api/3/search/jql", body: body)
+        do { return try parseSearchResponse(data) } catch { throw JiraError.decoding }
+    }
+
+    private func post(_ path: String, body: [String: Any]) async throws -> Data {
+        var req = URLRequest(url: credentials.site.appendingPathComponent(path))
         req.httpMethod = "POST"
         let auth = Data("\(credentials.email):\(credentials.apiToken)".utf8).base64EncodedString()
         req.setValue("Basic \(auth)", forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
-        let body: [String: Any] = [
-            "jql": jql, "maxResults": maxResults,
-            "fields": ["summary", "status", "priority", "assignee", "duedate"],
-        ]
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let data: Data, http: HTTPURLResponse
@@ -51,8 +63,7 @@ public struct JiraClient: Sendable {
         catch is URLError { throw JiraError.offline }
 
         switch http.statusCode {
-        case 200..<300:
-            do { return try parseSearchResponse(data) } catch { throw JiraError.decoding }
+        case 200..<300: return data
         case 401, 403: throw JiraError.unauthorized
         case 400:
             let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]

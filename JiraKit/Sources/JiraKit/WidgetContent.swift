@@ -12,9 +12,15 @@ public func loadContent(jql: String, rowLimit: Int, store: CredentialStore,
                         clientFactory: (Credentials) -> JiraClient) async -> WidgetContent {
     guard let creds = store.load() else { return .error(JiraError.noCredentials.userMessage) }
     do {
-        let r = try await clientFactory(creds).search(jql: jql.isEmpty ? defaultJQL : jql, maxResults: rowLimit)
+        let client = clientFactory(creds)
+        let q = effectiveJQL(jql)
+        let r = try await client.search(jql: q, maxResults: rowLimit)
         if r.issues.isEmpty { return .empty }
-        return .issues(r.issues, total: r.total ?? r.issues.count)
+        var total = r.total ?? r.issues.count
+        if r.total == nil, r.issues.count >= rowLimit, let n = try? await client.approximateCount(jql: q) {
+            total = max(n, r.issues.count)
+        }
+        return .issues(r.issues, total: total)
     } catch let e as JiraError {
         return .error(e.userMessage)
     } catch {
@@ -34,4 +40,17 @@ public func filterURL(site: URL, jql: String) -> URL {
     q = q.replacingOccurrences(of: "&", with: "%26", range: q.range(of: "jql=").map { $0.upperBound..<q.endIndex })
     c.percentEncodedQuery = q.replacingOccurrences(of: "+", with: "%2B")
     return c.url!
+}
+
+public func effectiveJQL(_ raw: String) -> String {
+    let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    return t.isEmpty ? defaultJQL : t
+}
+
+/// Due dates are UTC-midnight "day" values; overdue means the due day is before today's local day.
+public func isOverdue(_ due: Date, now: Date, calendar: Calendar = .current) -> Bool {
+    var utc = Calendar(identifier: .gregorian); utc.timeZone = TimeZone(identifier: "UTC")!
+    let d = utc.dateComponents([.year, .month, .day], from: due)
+    let t = calendar.dateComponents([.year, .month, .day], from: now)
+    return (d.year!, d.month!, d.day!) < (t.year!, t.month!, t.day!)
 }

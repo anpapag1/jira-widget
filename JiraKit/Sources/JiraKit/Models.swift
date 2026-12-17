@@ -4,13 +4,14 @@ public struct JiraIssue: Equatable, Sendable {
     public let key: String
     public let summary: String
     public let status: String
+    public let statusCategory: String
     public let priority: String?
     public let assigneeInitials: String?
     public let dueDate: Date?
 
-    public init(key: String, summary: String, status: String, priority: String?,
+    public init(key: String, summary: String, status: String, statusCategory: String = "new", priority: String?,
                 assigneeInitials: String?, dueDate: Date?) {
-        self.key = key; self.summary = summary; self.status = status
+        self.key = key; self.summary = summary; self.status = status; self.statusCategory = statusCategory
         self.priority = priority; self.assigneeInitials = assigneeInitials; self.dueDate = dueDate
     }
 }
@@ -27,7 +28,8 @@ public struct SearchResult: Equatable, Sendable {
 private struct SearchDTO: Decodable {
     struct Issue: Decodable {
         struct Fields: Decodable {
-            struct Named: Decodable { let name: String? }
+            struct Named: Decodable { let name: String?; let statusCategory: Category? }
+            struct Category: Decodable { let key: String? }
             struct Person: Decodable { let displayName: String? }
             let summary: String?
             let status: Named?
@@ -61,6 +63,7 @@ public func parseSearchResponse(_ data: Data) throws -> SearchResult {
         JiraIssue(key: i.key,
                   summary: i.fields.summary ?? "",
                   status: i.fields.status?.name ?? "",
+                  statusCategory: i.fields.status?.statusCategory?.key ?? "new",
                   priority: i.fields.priority?.name,
                   assigneeInitials: i.fields.assignee?.displayName.flatMap(initials),
                   dueDate: i.fields.duedate.flatMap(parseDueDate))
