@@ -14,16 +14,16 @@ struct JiraFilterWidget: Widget {
         AppIntentConfiguration(kind: "JiraFilterWidget", intent: SelectFilterIntent.self,
                                provider: JiraTimelineProvider()) { entry in
             Group {
-                if entry.look == .native { NativeWidgetView(entry: entry) }
+                if entry.theme == .native { NativeWidgetView(entry: entry) }
                 else { JiraWidgetView(entry: entry) }
             }
             .containerBackground(for: .widget) {
-                if entry.look == .native { Rectangle().fill(.fill.tertiary) }
+                if entry.theme == .native { Rectangle().fill(.fill.tertiary) }
                 else { Rectangle().fill(entry.theme.palette.surface) }
             }
         }
         .configurationDisplayName("Jira filter")
-        .description("Shows the results of a JQL query, in Jira or native macOS style.")
+        .description("Shows the results of a JQL query, in a Jira theme or the native macOS style.")
         .supportedFamilies(supportedWidgetFamilies())
     }
 }

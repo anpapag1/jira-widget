@@ -2,7 +2,7 @@ import SwiftUI
 import AppIntents
 
 enum WidgetTheme: String, AppEnum {
-    case jiraBlue, midnight, forest, sunset
+    case jiraBlue, midnight, forest, sunset, native
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Theme"
     static let caseDisplayRepresentations: [WidgetTheme: DisplayRepresentation] = [
@@ -10,6 +10,7 @@ enum WidgetTheme: String, AppEnum {
         .midnight: "Midnight",
         .forest: "Forest",
         .sunset: "Sunset",
+        .native: "Native macOS",
     ]
 
     var palette: JiraPalette {
@@ -18,6 +19,7 @@ enum WidgetTheme: String, AppEnum {
         case .midnight: .midnight
         case .forest: .forest
         case .sunset: .sunset
+        case .native: .jiraBlue   // not used: the native view uses system colors
         }
     }
 }

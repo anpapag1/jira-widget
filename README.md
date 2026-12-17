@@ -20,7 +20,7 @@
 Checking Jira means opening a tab, waiting for the board to load, and clicking through to the one filter you actually care about.
 Most days I only want to know what is on my plate right now, and that is a glance, not a browser session.
 
-Jira Widget puts that glance on the desktop. Write a JQL query, pick a size and a look, and the results sit next to your other widgets,
+Jira Widget puts that glance on the desktop. Write a JQL query, pick a size and a theme, and the results sit next to your other widgets,
 refreshing on their own. Click a ticket and it opens in Jira.
 
 ---
@@ -42,9 +42,7 @@ a sort order. One widget can show your sprint, another your bugs, a third whatev
 
 **Five sizes:** small, medium, large, extra large (two columns) and extra large portrait (macOS 27 and later). Small defaults to a summary card with a big count and a sparkline; the rest show a ticket list.
 
-**Two looks:** *Jira* (colored status squares, tinted status pills, Jira's own palette) or *Native macOS* (system fonts and colors, with accent and tinted rendering). It is one setting in Edit Widget.
-
-**Four themes:** Jira Blue (follows light and dark), Midnight, Forest and Sunset.
+**Five themes:** Jira Blue (follows light and dark), Midnight, Forest, Sunset, or *Native macOS* (system fonts and colors, with accent and tinted rendering). One setting in Edit Widget, per widget.
 
 **Paging:** widgets cannot scroll, so the header carries previous and next buttons with a page counter.
 
@@ -83,7 +81,7 @@ Small shows a count and a sparkline, medium and large show tickets, extra large 
 
 ### Four colors
 
-Each theme in small, medium and large. Pick one per widget in *Edit Widget*.
+Each Jira theme in small, medium and large. Pick one per widget in *Edit Widget*.
 
 ![Jira Blue](docs/images/colorway-jiraBlue.png)
 ![Midnight](docs/images/colorway-midnight.png)
@@ -92,7 +90,7 @@ Each theme in small, medium and large. Pick one per widget in *Edit Widget*.
 
 ### Native macOS look
 
-The same widget with *Style* set to *Native macOS*: system fonts and colors, light and dark, and accent tinting.
+The same widget with *Theme* set to *Native macOS*: system fonts and colors, light and dark, and accent tinting.
 
 <p align="center">
   <img src="docs/images/native-light.png" width="364" alt="Native, light">

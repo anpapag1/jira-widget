@@ -23,10 +23,10 @@ private let issues: [JiraIssue] = [
     JiraIssue(key: "WEB-160", summary: "Add empty state to inbox", status: "To Do", priority: "Low", assigneeInitials: "MK", dueDate: nil),
 ]
 
-private func entry(look: WidgetLook, theme: WidgetTheme, name: String = "", layout: LayoutStyle = .automatic,
+private func entry(theme: WidgetTheme, name: String = "", layout: LayoutStyle = .automatic,
                    assignee: Bool = false, group: Bool = false) -> JiraEntry {
     JiraEntry(date: .now, jql: defaultJQL, site: nil, content: .issues(issues, total: 12), layout: layout, name: name,
-              showAssignee: assignee, groupByStatus: group, quickActions: false, look: look, theme: theme,
+              showAssignee: assignee, groupByStatus: group, quickActions: false, theme: theme,
               history: [7, 9, 8, 10, 9, 11, 12, 12])
 }
 
@@ -49,13 +49,13 @@ private struct Card: View {
     var body: some View {
         let s = size(family)
         Group {
-            if e.look == .native { NativeWidgetView(entry: e) } else { JiraWidgetView(entry: e) }
+            if e.theme == .native { NativeWidgetView(entry: e) } else { JiraWidgetView(entry: e) }
         }
         .environment(\.familyOverride, family)
         .padding(16)
         .frame(width: s.width, height: s.height)
         .background {
-            if e.look == .native {
+            if e.theme == .native {
                 Rectangle().fill(dark ? Color(white: 0.17) : Color(white: 0.96))
             } else {
                 Rectangle().fill(e.theme.palette.surface)
@@ -88,18 +88,18 @@ private func renderAll() {
     for (t, n) in [(WidgetTheme.jiraBlue, "My sprint"), (.midnight, "On call"), (.forest, "Backlog"), (.sunset, "Release 4.2")] {
         save(Colorway(theme: t, name: n), "colorway-\(t.rawValue)", in: dir)
     }
-    save(Card(e: entry(look: .jira, theme: .jiraBlue, assignee: true), family: .systemMedium, dark: false), "size-medium", in: dir)
-    save(Card(e: entry(look: .jira, theme: .jiraBlue, assignee: true), family: .systemLarge, dark: false), "size-large", in: dir)
+    save(Card(e: entry(theme: .jiraBlue, assignee: true), family: .systemMedium, dark: false), "size-medium", in: dir)
+    save(Card(e: entry(theme: .jiraBlue, assignee: true), family: .systemLarge, dark: false), "size-large", in: dir)
     // Sizes (Jira blue)
-    save(Card(e: entry(look: .jira, theme: .jiraBlue), family: .systemSmall, dark: false), "size-small", in: dir)
-    save(Card(e: entry(look: .jira, theme: .jiraBlue, assignee: true, group: true), family: .systemLarge, dark: false), "size-large-grouped", in: dir)
-    save(Card(e: entry(look: .jira, theme: .jiraBlue, assignee: true), family: .systemExtraLarge, dark: false), "size-xl", in: dir)
+    save(Card(e: entry(theme: .jiraBlue), family: .systemSmall, dark: false), "size-small", in: dir)
+    save(Card(e: entry(theme: .jiraBlue, assignee: true, group: true), family: .systemLarge, dark: false), "size-large-grouped", in: dir)
+    save(Card(e: entry(theme: .jiraBlue, assignee: true), family: .systemExtraLarge, dark: false), "size-xl", in: dir)
     if #available(macOS 27, *) {
-        save(Card(e: entry(look: .jira, theme: .jiraBlue, assignee: true), family: .systemExtraLargePortrait, dark: false), "size-portrait", in: dir)
+        save(Card(e: entry(theme: .jiraBlue, assignee: true), family: .systemExtraLargePortrait, dark: false), "size-portrait", in: dir)
     }
     // Native style
-    save(Card(e: entry(look: .native, theme: .jiraBlue), family: .systemMedium, dark: false), "native-light", in: dir)
-    save(Card(e: entry(look: .native, theme: .jiraBlue), family: .systemMedium, dark: true), "native-dark", in: dir)
+    save(Card(e: entry(theme: .native), family: .systemMedium, dark: false), "native-light", in: dir)
+    save(Card(e: entry(theme: .native), family: .systemMedium, dark: true), "native-dark", in: dir)
 }
 
 /// The app icon redrawn sharply from its source layers (App/AppIcon.icon).
@@ -169,12 +169,12 @@ private struct Showcase: View {
                 .fill(LinearGradient(colors: [Color(red: 0.90, green: 0.94, blue: 1.0), Color(red: 0.80, green: 0.88, blue: 0.99)],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
             HStack(alignment: .top, spacing: 0) {
-                Card(e: entry(look: .jira, theme: .jiraBlue, name: "My sprint", assignee: true), family: .systemLarge, dark: false)
+                Card(e: entry(theme: .jiraBlue, name: "My sprint", assignee: true), family: .systemLarge, dark: false)
                 VStack(alignment: .leading, spacing: 0) {
-                    Card(e: entry(look: .jira, theme: .sunset, name: "Release 4.2", assignee: true), family: .systemMedium, dark: false)
+                    Card(e: entry(theme: .sunset, name: "Release 4.2", assignee: true), family: .systemMedium, dark: false)
                     HStack(spacing: 0) {
-                        Card(e: entry(look: .jira, theme: .forest, name: "Backlog"), family: .systemSmall, dark: false)
-                        Card(e: entry(look: .jira, theme: .midnight, name: "On call"), family: .systemSmall, dark: false)
+                        Card(e: entry(theme: .forest, name: "Backlog"), family: .systemSmall, dark: false)
+                        Card(e: entry(theme: .midnight, name: "On call"), family: .systemSmall, dark: false)
                     }
                 }
             }
@@ -192,9 +192,9 @@ private struct Colorway: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            Card(e: entry(look: .jira, theme: theme), family: .systemSmall, dark: false)
-            Card(e: entry(look: .jira, theme: theme, name: name, assignee: true), family: .systemMedium, dark: false)
-            Card(e: entry(look: .jira, theme: theme, name: name, assignee: true), family: .systemLarge, dark: false)
+            Card(e: entry(theme: theme), family: .systemSmall, dark: false)
+            Card(e: entry(theme: theme, name: name, assignee: true), family: .systemMedium, dark: false)
+            Card(e: entry(theme: theme, name: name, assignee: true), family: .systemLarge, dark: false)
         }
     }
 }
