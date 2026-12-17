@@ -50,29 +50,21 @@ extension Jira {
     }
 }
 
-/// A Jira-style mark: three stacked rounded diamonds in blue shades.
+/// Header mark: a stacked-layers glyph in Jira blue, sized to stay inside its frame.
 struct JiraMark: View {
     var body: some View {
-        GeometryReader { g in
-            let w = min(g.size.width, g.size.height)
-            let d = w * 0.5
-            ZStack {
-                diamond(d).fill(Color(light: 0x0052CC, dark: 0x2F7BF5)).offset(x: -w * 0.16, y: w * 0.2)
-                diamond(d).fill(Color(light: 0x2684FF, dark: 0x4C9AFF)).offset(x: 0, y: w * 0.02)
-                diamond(d).fill(Color(light: 0x6AAEFF, dark: 0x85B8FF)).offset(x: w * 0.16, y: -w * 0.16)
-            }
-            .frame(width: g.size.width, height: g.size.height)
-        }
-        .aspectRatio(1, contentMode: .fit)
-    }
-
-    private func diamond(_ d: CGFloat) -> some Shape {
-        RoundedRectangle(cornerRadius: d * 0.22).rotation(.degrees(45)).size(width: d, height: d)
+        Image(systemName: "square.3.layers.3d.top.filled")
+            .resizable()
+            .scaledToFit()
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(Jira.blue, Jira.blue.opacity(0.65), Jira.blue.opacity(0.35))
+            .padding(2)
     }
 }
 
 struct Sparkline: View {
     let values: [Int]
+    var color: Color = Jira.blue
 
     var body: some View {
         GeometryReader { g in
@@ -85,13 +77,13 @@ struct Sparkline: View {
                         p.addLine(to: CGPoint(x: pts.last!.x, y: g.size.height))
                         p.closeSubpath()
                     }
-                    .fill(LinearGradient(colors: [Jira.blue.opacity(0.28), Jira.blue.opacity(0)],
+                    .fill(LinearGradient(colors: [color.opacity(0.28), color.opacity(0)],
                                          startPoint: .top, endPoint: .bottom))
                     Path { p in p.move(to: pts[0]); pts.dropFirst().forEach { p.addLine(to: $0) } }
-                        .stroke(Jira.blue, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 }
                 if let last = pts.last {
-                    Circle().fill(Jira.blue).frame(width: 8, height: 8).position(last)
+                    Circle().fill(color).frame(width: 8, height: 8).position(last)
                 }
             }
         }
@@ -116,6 +108,7 @@ func rowLimit(for family: WidgetFamily) -> Int {
     switch family {
     case .systemSmall: 1
     case .systemMedium: 3
+    case .systemExtraLarge: 8
     default: 5
     }
 }

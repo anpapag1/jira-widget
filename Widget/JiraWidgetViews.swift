@@ -18,6 +18,12 @@ struct JiraWidgetView: View {
     }
 
     var body: some View {
+        Group { content }
+            .widgetURL(entry.site.map { filterURL(site: $0, jql: entry.jql) })
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch entry.content {
         case .error(let m): message(m, system: "exclamationmark.triangle.fill")
         case .empty:
@@ -57,7 +63,7 @@ struct JiraWidgetView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         if let site = entry.site {
-            Link(destination: filterURL(site: site, jql: entry.jql)) { content }
+            Link(destination: filterURL(site: site, jql: entry.jql)) { content.contentShape(Rectangle()) }
         } else { content }
     }
 
@@ -87,7 +93,7 @@ struct JiraWidgetView: View {
         }
         .padding(.bottom, big ? 8 : 4)
         if let site = entry.site {
-            Link(destination: filterURL(site: site, jql: entry.jql)) { content }
+            Link(destination: filterURL(site: site, jql: entry.jql)) { content.contentShape(Rectangle()) }
         } else { content }
     }
 
@@ -95,7 +101,7 @@ struct JiraWidgetView: View {
     private var footer: some View {
         let content = Text("Open Jira").font(.system(size: 15, weight: .semibold)).foregroundStyle(Jira.blue)
             .frame(maxWidth: .infinity).padding(.top, 6)
-        if let site = entry.site { Link(destination: site) { content } } else { content }
+        if let site = entry.site { Link(destination: site) { content.contentShape(Rectangle()) } } else { content }
     }
 
     private func pill(_ i: JiraIssue) -> some View {
@@ -132,7 +138,7 @@ struct JiraWidgetView: View {
         }
         .padding(.vertical, big ? 9 : 4)
         if let site = entry.site {
-            Link(destination: browseURL(site: site, key: i.key)) { content }
+            Link(destination: browseURL(site: site, key: i.key)) { content.contentShape(Rectangle()) }
         } else { content }
     }
 }
