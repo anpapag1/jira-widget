@@ -1,5 +1,7 @@
-.build/
 *.xcodeproj
-DerivedData/
 .DS_Store
+.build/
 .superpowers/
+DerivedData/
+build/
+dist/

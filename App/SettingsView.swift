@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 import JiraKit
 
-let sharedStore = CredentialStore(accessGroup: Bundle.main.object(forInfoDictionaryKey: "KeychainGroup") as? String)
+let sharedStore = CredentialStore.forBundle()
 
 private enum Status: Equatable {
     case idle, saved, testing

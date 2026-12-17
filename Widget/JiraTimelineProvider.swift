@@ -1,7 +1,7 @@
 import WidgetKit
 import JiraKit
 
-let widgetStore = CredentialStore(accessGroup: Bundle.main.object(forInfoDictionaryKey: "KeychainGroup") as? String)
+let widgetStore = CredentialStore.forBundle()
 
 struct JiraEntry: TimelineEntry {
     let date: Date

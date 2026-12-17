@@ -20,6 +20,8 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>CredentialBackend</key>
+	<string>$(CREDENTIAL_BACKEND)</string>
 	<key>KeychainGroup</key>
 	<string>$(AppIdentifierPrefix)com.local.jirawidget.k7q2x9</string>
 	<key>NSExtension</key>

@@ -35,3 +35,14 @@ The app runs as a menu bar item only (no Dock icon) and starts at login. The men
 ## Notifications and quick actions
 - Settings > General > "Notify me about my tickets": the menu bar app checks your assigned, unresolved tickets every 10 minutes and notifies for new assignments and tickets due today (first run only records a baseline). Clicking a notification opens the ticket.
 - Quick status change: an arrow button on each row moves the ticket To Do > In Progress > Done through Jira's transitions. It edits tickets in Jira.
+
+## Sharing a ready-made build (no Apple Developer account)
+`scripts/build-sideload.sh` creates `dist/JiraWidget.zip`, an ad-hoc signed build for Apple Silicon Macs (macOS 15+).
+
+Install on another Mac:
+1. Unzip and move `JiraWidget.app` to `/Applications` (or `~/Applications`).
+2. First launch: right-click the app, choose Open, then Open again. If macOS says it's damaged, run `xattr -cr /Applications/JiraWidget.app` and retry.
+3. Open Settings from the menu bar icon, enter your Jira site, email and API token.
+4. Right-click the desktop, Edit Widgets, search "Jira".
+
+Differences from the signed build: the login is stored in `~/Library/Application Support/JiraWidget/credentials.json` (folder 0700, file 0600, readable by your user) instead of the Keychain, because Keychain sharing between the app and widget needs an Apple-signed build. The app itself isn't sandboxed; the widget is, with read access to that one folder.
