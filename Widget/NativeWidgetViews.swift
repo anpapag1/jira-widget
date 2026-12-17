@@ -73,14 +73,23 @@ struct NativeWidgetView: View {
 
     @ViewBuilder
     private func list(_ issues: [JiraIssue], total: Int) -> some View {
-        let shown = Array(issues.prefix(rowLimit(for: family)))
-        VStack(alignment: .leading, spacing: 0) {
-            header(total: total)
-            ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
-                if idx > 0 { Divider() }
-                row(issue)
+        let per = rowLimit(for: family)
+        let shown = Array(issues.dropFirst(entry.page * per).prefix(per))
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                header(total: total)
+                ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
+                    if idx > 0 { Divider() }
+                    row(issue)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            if entry.pages > 1 {
+                PagerBar(key: entry.pageKey, page: entry.page, pages: entry.pages,
+                         tint: .accentColor, track: Color.primary.opacity(0.12))
+                    .widgetAccentable()
+                    .padding(.top, 2)
+            }
         }
     }
 
@@ -113,7 +122,7 @@ struct NativeWidgetView: View {
             Circle().fill(statusColor(i.statusCategory)).frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
-                    Text(i.key).font(.system(size: roomy ? 14 : 12, weight: .semibold))
+                    Text(i.key).font(.system(size: roomy ? 13 : 12, weight: .semibold))
                     if let p = Jira.priority(i.priority) {
                         Image(systemName: p.symbol).font(.system(size: 8, weight: .heavy))
                             .foregroundStyle(priorityColor(p.symbol))
@@ -124,14 +133,14 @@ struct NativeWidgetView: View {
                             .foregroundStyle(isOverdue(d, now: entry.date) ? Color.red : Color.secondary)
                     }
                 }
-                Text(i.summary).font(.system(size: roomy ? 12 : 10.5)).foregroundStyle(.secondary).lineLimit(1)
+                Text(i.summary).font(.system(size: roomy ? 11 : 10.5)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
             Text(i.status).font(.caption2.weight(.medium)).lineLimit(1)
                 .padding(.horizontal, 7).padding(.vertical, 2)
                 .background(.quaternary, in: Capsule())
         }
-        .padding(.vertical, roomy ? 8 : 4)
+        .padding(.vertical, roomy ? 5 : 4)
         if let site = entry.site {
             Link(destination: browseURL(site: site, key: i.key)) { content.contentShape(Rectangle()) }
         } else { content }

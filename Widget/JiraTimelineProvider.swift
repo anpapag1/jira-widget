@@ -10,6 +10,9 @@ struct JiraEntry: TimelineEntry {
     let content: WidgetContent
     var layout: LayoutStyle = .automatic
     var history: [Int] = []
+    var page: Int = 0
+    var pages: Int = 1
+    var pageKey: String = ""
 }
 
 struct JiraTimelineProvider: AppIntentTimelineProvider {
@@ -36,16 +39,27 @@ struct JiraTimelineProvider: AppIntentTimelineProvider {
     }
 
     private func entry(for cfg: SelectFilterIntent, family: WidgetFamily) async -> JiraEntry {
-        let limit = rowLimit(for: family)
-        let content = await loadContent(jql: cfg.jql, rowLimit: limit, store: widgetStore) { JiraClient(credentials: $0) }
+        let perPage = rowLimit(for: family)
+        let isList = cfg.layout == .list || (cfg.layout == .automatic && family != .systemSmall)
+        let fetchLimit = isList ? 30 : 1
+        let content = await loadContent(jql: cfg.jql, rowLimit: fetchLimit, store: widgetStore) { JiraClient(credentials: $0) }
         let jql = effectiveJQL(cfg.jql)
+        let key = stableKey(jql)
         var history: [Int] = []
+        var page = 0, pages = 1
+        let pageKey = "\(key).\(family.rawValue)"
         switch content {
-        case .issues(_, let total): history = HistoryStore().record(count: total, key: String(jql.hashValue), now: .now)
-        case .empty: history = HistoryStore().record(count: 0, key: String(jql.hashValue), now: .now)
+        case .issues(let issues, let total):
+            history = HistoryStore().record(count: total, key: key, now: .now)
+            if isList {
+                pages = PageStore.pageCount(items: issues.count, perPage: perPage)
+                PageStore().setPages(pages, key: pageKey)
+                page = PageStore().current(key: pageKey)
+            }
+        case .empty: history = HistoryStore().record(count: 0, key: key, now: .now)
         case .error: break
         }
         return JiraEntry(date: .now, jql: jql, site: widgetStore.load()?.site, content: content,
-                         layout: cfg.layout, history: history)
+                         layout: cfg.layout, history: history, page: page, pages: pages, pageKey: pageKey)
     }
 }

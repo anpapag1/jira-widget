@@ -19,3 +19,7 @@ Edit a widget to set its JQL and layout: Automatic (small = summary, others = li
 - **Jira filter (native look)**: standard macOS styling, accent/tinted modes, extra-large size.
 
 Taps: macOS delivers widget links to the app, which forwards links on your own Jira site to the browser and hides itself.
+
+## Paging and icon
+- List widgets fetch up to 30 issues and show a page at a time. Widgets can't scroll, so the bar on the right edge has up/down arrows to change page.
+- The app icon is a layered Icon Composer file (`App/AppIcon.icon`): macOS renders the glass, dark and tinted versions itself.

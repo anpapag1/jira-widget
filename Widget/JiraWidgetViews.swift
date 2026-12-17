@@ -71,27 +71,35 @@ struct JiraWidgetView: View {
 
     @ViewBuilder
     private func list(_ issues: [JiraIssue], total: Int) -> some View {
-        let shown = Array(issues.prefix(rowLimit(for: family)))
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
-                if idx > 0 { Jira.divider.frame(height: 1) }
-                row(issue)
+        let per = rowLimit(for: family)
+        let shown = Array(issues.dropFirst(entry.page * per).prefix(per))
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
+                    if idx > 0 { Jira.divider.frame(height: 1) }
+                    row(issue)
+                }
+                Spacer(minLength: 0)
+                if big { footer }
             }
-            Spacer(minLength: 0)
-            if big { footer }
+            if entry.pages > 1 {
+                PagerBar(key: entry.pageKey, page: entry.page, pages: entry.pages,
+                         tint: Jira.blue, track: Jira.divider)
+                    .padding(.top, 2)
+            }
         }
     }
 
     @ViewBuilder
     private var header: some View {
         let content = HStack(spacing: 8) {
-            JiraMark().frame(width: big ? 30 : 24, height: big ? 30 : 24)
-            Text("Jira").font(.system(size: big ? 24 : 19, weight: .semibold)).foregroundStyle(Jira.text)
+            JiraMark().frame(width: big ? 26 : 22, height: big ? 26 : 22)
+            Text("Jira").font(.system(size: big ? 21 : 18, weight: .semibold)).foregroundStyle(Jira.text)
             Spacer()
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Jira.subtle)
         }
-        .padding(.bottom, big ? 8 : 4)
+        .padding(.bottom, big ? 6 : 3)
         if let site = entry.site {
             Link(destination: filterURL(site: site, jql: entry.jql)) { content.contentShape(Rectangle()) }
         } else { content }
@@ -99,29 +107,29 @@ struct JiraWidgetView: View {
 
     @ViewBuilder
     private var footer: some View {
-        let content = Text("Open Jira").font(.system(size: 15, weight: .semibold)).foregroundStyle(Jira.blue)
-            .frame(maxWidth: .infinity).padding(.top, 6)
+        let content = Text("Open Jira").font(.system(size: 13, weight: .semibold)).foregroundStyle(Jira.blue)
+            .frame(maxWidth: .infinity).padding(.top, 4)
         if let site = entry.site { Link(destination: site) { content.contentShape(Rectangle()) } } else { content }
     }
 
     private func pill(_ i: JiraIssue) -> some View {
         let c = Jira.status(i.statusCategory)
         return Text(i.status)
-            .font(.system(size: big ? 12 : 10, weight: .semibold))
+            .font(.system(size: big ? 11 : 10, weight: .semibold))
             .lineLimit(1)
             .foregroundStyle(c.pillFG)
-            .padding(.horizontal, big ? 11 : 8).padding(.vertical, big ? 4 : 3)
+            .padding(.horizontal, big ? 9 : 8).padding(.vertical, 3)
             .background(c.pillBG, in: Capsule())
     }
 
     @ViewBuilder
     private func row(_ i: JiraIssue) -> some View {
         let c = Jira.status(i.statusCategory)
-        let content = HStack(spacing: big ? 12 : 9) {
-            RoundedRectangle(cornerRadius: 3).fill(c.dot).frame(width: big ? 13 : 11, height: big ? 13 : 11)
+        let content = HStack(spacing: 9) {
+            RoundedRectangle(cornerRadius: 3).fill(c.dot).frame(width: 11, height: 11)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
-                    Text(i.key).font(.system(size: big ? 15 : 12, weight: .bold)).foregroundStyle(Jira.text)
+                    Text(i.key).font(.system(size: big ? 13 : 12, weight: .bold)).foregroundStyle(Jira.text)
                     if let p = Jira.priority(i.priority) {
                         Image(systemName: p.symbol).font(.system(size: 8, weight: .heavy)).foregroundStyle(p.color)
                     }
@@ -131,12 +139,12 @@ struct JiraWidgetView: View {
                             .foregroundStyle(isOverdue(d, now: entry.date) ? Jira.overdue : Jira.subtle)
                     }
                 }
-                Text(i.summary).font(.system(size: big ? 12 : 10.5)).foregroundStyle(Jira.text.opacity(0.85)).lineLimit(1)
+                Text(i.summary).font(.system(size: big ? 11 : 10.5)).foregroundStyle(Jira.text.opacity(0.85)).lineLimit(1)
             }
             Spacer(minLength: 4)
             pill(i)
         }
-        .padding(.vertical, big ? 9 : 4)
+        .padding(.vertical, big ? 5 : 4)
         if let site = entry.site {
             Link(destination: browseURL(site: site, key: i.key)) { content.contentShape(Rectangle()) }
         } else { content }

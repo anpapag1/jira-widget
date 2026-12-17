@@ -56,7 +56,7 @@ struct JiraMark: View {
         Image("JiraLogo")
             .resizable()
             .scaledToFit()
-            .scaleEffect(1.45)
+            .scaleEffect(1.33)
     }
 }
 
@@ -107,6 +107,6 @@ func rowLimit(for family: WidgetFamily) -> Int {
     case .systemSmall: 1
     case .systemMedium: 3
     case .systemExtraLarge: 8
-    default: 5
+    default: 6
     }
 }

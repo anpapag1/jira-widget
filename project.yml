@@ -17,7 +17,11 @@ targets:
   JiraWidget:
     type: application
     platform: macOS
-    sources: [App]
+    sources:
+      - path: App
+        excludes: ["AppIcon.icon"]
+      - path: App/AppIcon.icon
+        buildPhase: resources
     dependencies:
       - package: JiraKit
       - target: JiraWidgetExtension
