@@ -17,6 +17,8 @@ struct SettingsView: View {
     @State private var status: Status = .idle
     @State private var showToken = false
     @State private var atLogin = LoginItem.isEnabled
+    @State private var notify = NotificationMonitor.shared.isEnabled
+    @State private var notifyDenied = false
 
     private let accent = Color(red: 0.09, green: 0.41, blue: 0.86)
 
@@ -115,6 +117,20 @@ struct SettingsView: View {
                 get: { atLogin },
                 set: { LoginItem.set($0); atLogin = LoginItem.isEnabled }
             ))
+            Toggle("Notify me about my tickets", isOn: Binding(
+                get: { notify },
+                set: { on in
+                    Task {
+                        let ok = await NotificationMonitor.shared.setEnabled(on)
+                        notify = on && ok
+                        notifyDenied = on && !ok
+                    }
+                }
+            ))
+            Text(notifyDenied
+                 ? "Notifications are blocked. Allow Jira Widget in System Settings > Notifications."
+                 : "Alerts when a ticket is assigned to you or is due today. Checked every 10 minutes.")
+                .font(.caption).foregroundStyle(notifyDenied ? .red : .secondary)
             HStack {
                 Button("Refresh widgets") { WidgetCenter.shared.reloadAllTimelines() }
                 Spacer()

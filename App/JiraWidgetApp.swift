@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import ServiceManagement
 import WidgetKit
+import UserNotifications
 import JiraKit
 
 @main
@@ -33,7 +34,7 @@ enum LoginItem {
 
 /// Owns the menu bar item and the settings window. Also receives widget taps: macOS hands them to
 /// the containing app, which forwards links on the user's own Jira site to the default browser.
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotificationCenterDelegate {
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
 
@@ -54,6 +55,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         if sharedStore.load() == nil { openSettings() }
         LoginItem.enableOnFirstLaunch()
+
+        UNUserNotificationCenter.current().delegate = self
+        NotificationMonitor.shared.start()
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+
+    /// Clicking a notification opens the ticket (only on the saved Jira site).
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        if let s = response.notification.request.content.userInfo["url"] as? String, let url = URL(string: s) {
+            await MainActor.run { AppDelegate.handleWidgetURL(url) }
+        }
     }
 
     // MARK: menu
