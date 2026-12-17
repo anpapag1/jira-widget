@@ -83,8 +83,8 @@ private func renderAll() {
     let dir = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "out", isDirectory: true)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
-    let icon = NSImage(contentsOf: dir.appendingPathComponent("icon.png"))
-    save(Banner(icon: icon), "banner", in: dir)
+    save(Banner(dir: dir), "banner", in: dir)
+    save(Showcase(), "showcase", in: dir)
     for (t, n) in [(WidgetTheme.jiraBlue, "My sprint"), (.midnight, "On call"), (.forest, "Backlog"), (.sunset, "Release 4.2")] {
         save(Colorway(theme: t, name: n), "colorway-\(t.rawValue)", in: dir)
     }
@@ -102,44 +102,85 @@ private func renderAll() {
     save(Card(e: entry(look: .native, theme: .jiraBlue), family: .systemMedium, dark: true), "native-dark", in: dir)
 }
 
+/// The app icon redrawn sharply from its source layers (App/AppIcon.icon).
 @MainActor
-private struct Banner: View {
-    let icon: NSImage?
+private struct IconArt: View {
+    let size: CGFloat
+    let dir: URL
+
+    private func layer(_ name: String) -> some View {
+        Group {
+            if let img = NSImage(contentsOf: dir.appendingPathComponent("../../App/AppIcon.icon/Assets/\(name)")) {
+                Image(nsImage: img).resizable().scaledToFit()
+            }
+        }
+        .frame(width: size, height: size).scaleEffect(1.22)
+        .shadow(color: .black.opacity(0.35), radius: size * 0.03, y: size * 0.02)
+    }
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.05, green: 0.13, blue: 0.33), Color(red: 0.10, green: 0.36, blue: 0.82)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            HStack(spacing: 0) {
-                HStack(spacing: 34) {
-                    if let icon {
-                        Image(nsImage: icon).resizable().frame(width: 210, height: 210)
-                            .shadow(color: .black.opacity(0.35), radius: 22, y: 12)
+            RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous)
+                .fill(LinearGradient(colors: [Color(red: 0.31, green: 0.56, blue: 0.98), Color(red: 0.09, green: 0.41, blue: 0.86)],
+                                     startPoint: .top, endPoint: .bottom))
+            layer("layers.png")
+            layer("card.png")
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous))
+        .shadow(color: Color(red: 0.09, green: 0.41, blue: 0.86).opacity(0.35), radius: size * 0.06, y: size * 0.04)
+    }
+}
+
+/// Flat logo lockup, in the style of the other repos' banners.
+@MainActor
+private struct Banner: View {
+    let dir: URL
+    private let ink = Color(red: 0.09, green: 0.17, blue: 0.30)
+    private let blue = Color(red: 0.09, green: 0.41, blue: 0.86)
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 56, style: .continuous).fill(Color(red: 0.95, green: 0.97, blue: 1.0))
+            RoundedRectangle(cornerRadius: 56, style: .continuous).strokeBorder(blue, lineWidth: 14)
+            HStack(spacing: 46) {
+                IconArt(size: 210, dir: dir)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 0) {
+                        Text("Jira").foregroundStyle(ink)
+                        Text("Widget").foregroundStyle(blue)
                     }
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Jira Widget").font(.system(size: 72, weight: .bold)).foregroundStyle(.white)
-                        Text("Your JQL, right on your Mac desktop.").font(.system(size: 28, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.85))
-                        Text("Native WidgetKit  ·  5 sizes  ·  4 themes  ·  menu bar app").font(.system(size: 20))
-                            .foregroundStyle(.white.opacity(0.6)).padding(.top, 6)
-                    }
+                    .font(.system(size: 120, weight: .heavy, design: .rounded))
+                    Text("J Q L   O N   Y O U R   D E S K T O P")
+                        .font(.system(size: 26, weight: .bold)).foregroundStyle(ink).padding(.leading, 6)
                 }
-                .padding(.leading, 70)
-                Spacer(minLength: 0)
-                ZStack {
-                    Card(e: entry(look: .jira, theme: .forest, name: "Backlog", assignee: true), family: .systemSmall, dark: false)
-                        .offset(x: -190, y: 150).rotationEffect(.degrees(-5))
-                    Card(e: entry(look: .jira, theme: .jiraBlue, name: "My sprint", assignee: true), family: .systemMedium, dark: false)
-                        .offset(x: 10, y: -110).rotationEffect(.degrees(-3))
-                    Card(e: entry(look: .jira, theme: .sunset, name: "Release 4.2", assignee: true), family: .systemMedium, dark: false)
-                        .offset(x: 110, y: 130).rotationEffect(.degrees(4))
-                }
-                .frame(width: 640)
-                .padding(.trailing, 70)
             }
         }
-        .frame(width: 1600, height: 560)
-        .clipped()
+        .frame(width: 1024, height: 360)
+    }
+}
+
+/// Large, medium and small widgets laid out tidily.
+@MainActor
+private struct Showcase: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 44, style: .continuous)
+                .fill(LinearGradient(colors: [Color(red: 0.90, green: 0.94, blue: 1.0), Color(red: 0.80, green: 0.88, blue: 0.99)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+            HStack(alignment: .top, spacing: 0) {
+                Card(e: entry(look: .jira, theme: .jiraBlue, name: "My sprint", assignee: true), family: .systemLarge, dark: false)
+                VStack(alignment: .leading, spacing: 0) {
+                    Card(e: entry(look: .jira, theme: .sunset, name: "Release 4.2", assignee: true), family: .systemMedium, dark: false)
+                    HStack(spacing: 0) {
+                        Card(e: entry(look: .jira, theme: .forest, name: "Backlog"), family: .systemSmall, dark: false)
+                        Card(e: entry(look: .jira, theme: .midnight, name: "On call"), family: .systemSmall, dark: false)
+                    }
+                }
+            }
+            .padding(24)
+        }
+        .frame(width: 1040, height: 520)
     }
 }
 

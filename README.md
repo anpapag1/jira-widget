@@ -11,6 +11,10 @@
 ![Tests](https://img.shields.io/badge/Tests-66_passing-2EA043?style=flat)
 ![License](https://img.shields.io/badge/License-MIT-purple?style=flat)
 
+<p align="center">
+  <img src="docs/images/showcase.png" alt="Large, medium and small Jira widgets in different themes" width="100%">
+</p>
+
 ---
 
 Checking Jira means opening a tab, waiting for the board to load, and clicking through to the one filter you actually care about.
