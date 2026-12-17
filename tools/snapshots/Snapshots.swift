@@ -78,8 +78,56 @@ private func save<V: View>(_ view: V, _ name: String, in dir: URL) {
     print("wrote \(name)")
 }
 
+/// A widget at its exact size: transparent outside the rounded corners, no padding, no shadow (for design tools).
+@MainActor
+private struct Bare: View {
+    let e: JiraEntry
+    let family: WidgetFamily
+    let dark: Bool
+
+    var body: some View {
+        let s = size(family)
+        Group {
+            if e.theme == .native { NativeWidgetView(entry: e) } else { JiraWidgetView(entry: e) }
+        }
+        .environment(\.familyOverride, family)
+        .padding(16)
+        .frame(width: s.width, height: s.height)
+        .background {
+            if e.theme == .native { Rectangle().fill(dark ? Color(white: 0.17) : Color(white: 0.96)) }
+            else { Rectangle().fill(e.theme.palette.surface) }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .environment(\.colorScheme, dark ? .dark : .light)
+    }
+}
+
+@MainActor
+private func renderFigmaAssets(to out: URL, iconDir: URL) {
+    try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+    let themes: [(WidgetTheme, String, String)] = [(.jiraBlue, "jira-blue", "My sprint"), (.midnight, "midnight", "On call"),
+                                                    (.forest, "forest", "Backlog"), (.sunset, "sunset", "Release 4.2"), (.native, "native", "")]
+    for (t, label, name) in themes {
+        for (f, fname) in [(WidgetFamily.systemSmall, "small"), (.systemMedium, "medium"), (.systemLarge, "large")] {
+            save(Bare(e: entry(theme: t, name: name, assignee: true), family: f, dark: false), "widget-\(label)-\(fname)", in: out)
+        }
+    }
+    save(Bare(e: entry(theme: .native, assignee: true), family: .systemMedium, dark: true), "widget-native-dark-medium", in: out)
+    save(Bare(e: entry(theme: .native, assignee: true), family: .systemLarge, dark: true), "widget-native-dark-large", in: out)
+    save(Bare(e: entry(theme: .jiraBlue, name: "My sprint", assignee: true), family: .systemExtraLarge, dark: false), "widget-jira-blue-xl", in: out)
+    if #available(macOS 27, *) {
+        save(Bare(e: entry(theme: .jiraBlue, name: "My sprint", assignee: true), family: .systemExtraLargePortrait, dark: false), "widget-jira-blue-portrait", in: out)
+    }
+    save(IconArt(size: 512, dir: iconDir).padding(0), "app-icon", in: out)
+}
+
 @MainActor
 private func renderAll() {
+    if CommandLine.arguments.count > 2 {
+        renderFigmaAssets(to: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true),
+                          iconDir: URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true))
+        return
+    }
     let dir = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "out", isDirectory: true)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
