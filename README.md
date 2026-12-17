@@ -1,0 +1,12 @@
+# Jira Widget
+
+Native macOS widget (small, medium, large) that shows the results of a JQL query from Jira Cloud.
+
+## Setup
+1. `brew install xcodegen`, then `xcodegen generate` in this folder.
+2. Open `JiraWidget.xcodeproj` in Xcode, add your Apple ID under Settings > Accounts, and pick your team under Signing & Capabilities for both targets.
+3. Run the `JiraWidget` scheme. Enter site, email and an API token (https://id.atlassian.com/manage-profile/security/api-tokens) and press Test connection, then Save.
+4. Add the widget from the macOS widget gallery and edit it to set the JQL.
+
+## Tests
+`swift test --package-path JiraKit`

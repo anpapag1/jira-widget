@@ -1,0 +1,62 @@
+name: JiraWidget
+options:
+  bundleIdPrefix: com.local
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+packages:
+  JiraKit:
+    path: JiraKit
+targets:
+  JiraWidget:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: JiraKit
+      - target: JiraWidgetExtension
+        embed: true
+    entitlements:
+      path: App/JiraWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.local.JiraWidget"]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Jira Widget
+        KeychainGroup: "$(AppIdentifierPrefix)com.local.JiraWidget"
+        LSMinimumSystemVersion: "15.0"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.JiraWidget
+        GENERATE_INFOPLIST_FILE: YES
+  JiraWidgetExtension:
+    type: app-extension
+    platform: macOS
+    sources: [Widget]
+    dependencies:
+      - package: JiraKit
+    entitlements:
+      path: Widget/JiraWidgetExtension.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.local.JiraWidget"]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Jira Widget
+        KeychainGroup: "$(AppIdentifierPrefix)com.local.JiraWidget"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.JiraWidget.Widget
+        GENERATE_INFOPLIST_FILE: YES
