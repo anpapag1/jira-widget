@@ -80,11 +80,11 @@ struct JiraPalette {
         todo: Jira.status("new"), inProgress: Jira.status("indeterminate"), done: Jira.status("done"))
 
     static let midnight = JiraPalette(
-        blue: c(0x5AA2FF), avatar: c(0x2F6FD6), text: c(0xE6EDF8), subtle: c(0x8FA1BC), divider: c(0x22314D), overdue: c(0xFF7A70),
-        surface: grad(0x0B1220, 0x0F1B33),
-        todo: (c(0xFFB54D), c(0x3A2D14), c(0xFFC26B)),
-        inProgress: (c(0x4C9AFF), c(0x16315E), c(0x8DBBFF)),
-        done: (c(0x35D18A), c(0x14382A), c(0x6BE3AC)))
+        blue: c(0xA5B4FF), avatar: c(0x5B54E6), text: c(0xEDEBFF), subtle: c(0x9A97C9), divider: c(0x2B2766), overdue: c(0xFF8FA3),
+        surface: grad(0x060818, 0x1B1050),
+        todo: (c(0xFFC46B), c(0x3A2A1C), c(0xFFD08A)),
+        inProgress: (c(0x9C8CFF), c(0x2D2470), c(0xC2B8FF)),
+        done: (c(0x4FE3B5), c(0x113B3A), c(0x86F0CF)))
 
     static let forest = JiraPalette(
         blue: c(0x5BE0A5), avatar: c(0x1F9D6E), text: c(0xE3F3EA), subtle: c(0x8DB5A2), divider: c(0x1D4034), overdue: c(0xFF8A7A),
