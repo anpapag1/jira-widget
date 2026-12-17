@@ -1,8 +1,15 @@
 import SwiftUI
 import AppIntents
 
-enum WidgetTheme: String, AppEnum {
+enum WidgetTheme: String, AppEnum, CaseIterable {
     case jiraBlue, midnight, forest, sunset, native
+
+    var label: String {
+        switch self {
+        case .jiraBlue: "Jira Blue"; case .midnight: "Midnight"; case .forest: "Forest"
+        case .sunset: "Sunset"; case .native: "Native macOS"
+        }
+    }
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Theme"
     static let caseDisplayRepresentations: [WidgetTheme: DisplayRepresentation] = [
