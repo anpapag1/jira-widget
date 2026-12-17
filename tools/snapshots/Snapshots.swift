@@ -83,11 +83,13 @@ private func renderAll() {
     let dir = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "out", isDirectory: true)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
-    save(Banner(), "banner", in: dir)
-    // Themes (medium list, assignee icons on)
-    for t in [WidgetTheme.jiraBlue, .midnight, .forest, .sunset] {
-        save(Card(e: entry(look: .jira, theme: t, name: "My sprint", assignee: true), family: .systemMedium, dark: false), "theme-\(t.rawValue)", in: dir)
+    let icon = NSImage(contentsOf: dir.appendingPathComponent("icon.png"))
+    save(Banner(icon: icon), "banner", in: dir)
+    for (t, n) in [(WidgetTheme.jiraBlue, "My sprint"), (.midnight, "On call"), (.forest, "Backlog"), (.sunset, "Release 4.2")] {
+        save(Colorway(theme: t, name: n), "colorway-\(t.rawValue)", in: dir)
     }
+    save(Card(e: entry(look: .jira, theme: .jiraBlue, assignee: true), family: .systemMedium, dark: false), "size-medium", in: dir)
+    save(Card(e: entry(look: .jira, theme: .jiraBlue, assignee: true), family: .systemLarge, dark: false), "size-large", in: dir)
     // Sizes (Jira blue)
     save(Card(e: entry(look: .jira, theme: .jiraBlue), family: .systemSmall, dark: false), "size-small", in: dir)
     save(Card(e: entry(look: .jira, theme: .jiraBlue, assignee: true, group: true), family: .systemLarge, dark: false), "size-large-grouped", in: dir)
@@ -98,37 +100,61 @@ private func renderAll() {
     // Native style
     save(Card(e: entry(look: .native, theme: .jiraBlue), family: .systemMedium, dark: false), "native-light", in: dir)
     save(Card(e: entry(look: .native, theme: .jiraBlue), family: .systemMedium, dark: true), "native-dark", in: dir)
-    save(Card(e: entry(look: .native, theme: .jiraBlue), family: .systemSmall, dark: false), "native-small", in: dir)
 }
 
 @MainActor
 private struct Banner: View {
+    let icon: NSImage?
+
     var body: some View {
         ZStack {
             LinearGradient(colors: [Color(red: 0.05, green: 0.13, blue: 0.33), Color(red: 0.10, green: 0.36, blue: 0.82)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
             HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Jira Widget").font(.system(size: 76, weight: .bold)).foregroundStyle(.white)
-                    Text("Your JQL, right on your Mac desktop.").font(.system(size: 30, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.85))
-                    Text("Native WidgetKit  ·  4 themes  ·  menu bar app").font(.system(size: 22))
-                        .foregroundStyle(.white.opacity(0.6)).padding(.top, 6)
+                HStack(spacing: 34) {
+                    if let icon {
+                        Image(nsImage: icon).resizable().frame(width: 210, height: 210)
+                            .shadow(color: .black.opacity(0.35), radius: 22, y: 12)
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Jira Widget").font(.system(size: 72, weight: .bold)).foregroundStyle(.white)
+                        Text("Your JQL, right on your Mac desktop.").font(.system(size: 28, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.85))
+                        Text("Native WidgetKit  ·  5 sizes  ·  4 themes  ·  menu bar app").font(.system(size: 20))
+                            .foregroundStyle(.white.opacity(0.6)).padding(.top, 6)
+                    }
                 }
-                .padding(.leading, 90)
+                .padding(.leading, 70)
                 Spacer(minLength: 0)
                 ZStack {
-                    Card(e: entry(look: .jira, theme: .sunset, name: "Release 4.2", assignee: true), family: .systemMedium, dark: false)
-                        .offset(x: 70, y: 150).rotationEffect(.degrees(4))
+                    Card(e: entry(look: .jira, theme: .forest, name: "Backlog", assignee: true), family: .systemSmall, dark: false)
+                        .offset(x: -190, y: 150).rotationEffect(.degrees(-5))
                     Card(e: entry(look: .jira, theme: .jiraBlue, name: "My sprint", assignee: true), family: .systemMedium, dark: false)
-                        .offset(x: -30, y: -70).rotationEffect(.degrees(-3))
+                        .offset(x: 10, y: -110).rotationEffect(.degrees(-3))
+                    Card(e: entry(look: .jira, theme: .sunset, name: "Release 4.2", assignee: true), family: .systemMedium, dark: false)
+                        .offset(x: 110, y: 130).rotationEffect(.degrees(4))
                 }
                 .frame(width: 640)
-                .padding(.trailing, 50)
+                .padding(.trailing, 70)
             }
         }
         .frame(width: 1600, height: 560)
         .clipped()
+    }
+}
+
+/// One row per theme: small, medium and large side by side.
+@MainActor
+private struct Colorway: View {
+    let theme: WidgetTheme
+    let name: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            Card(e: entry(look: .jira, theme: theme), family: .systemSmall, dark: false)
+            Card(e: entry(look: .jira, theme: theme, name: name, assignee: true), family: .systemMedium, dark: false)
+            Card(e: entry(look: .jira, theme: theme, name: name, assignee: true), family: .systemLarge, dark: false)
+        }
     }
 }
 

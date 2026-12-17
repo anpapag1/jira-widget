@@ -58,19 +58,42 @@ a sort order. One widget can show your sprint, another your bugs, a third whatev
 
 ## Screenshots
 
-| Jira Blue | Midnight |
-|---|---|
-| ![Jira Blue](docs/images/theme-jiraBlue.png) | ![Midnight](docs/images/theme-midnight.png) |
+### Every size
 
-| Forest | Sunset |
-|---|---|
-| ![Forest](docs/images/theme-forest.png) | ![Sunset](docs/images/theme-sunset.png) |
+<p align="center">
+  <img src="docs/images/size-small.png" width="170" alt="Small">
+  <img src="docs/images/size-medium.png" width="364" alt="Medium">
+</p>
+<p align="center">
+  <img src="docs/images/size-large.png" width="364" alt="Large">
+  <img src="docs/images/size-large-grouped.png" width="364" alt="Large, grouped by status">
+</p>
+<p align="center">
+  <img src="docs/images/size-xl.png" width="715" alt="Extra large">
+</p>
+<p align="center">
+  <img src="docs/images/size-portrait.png" width="382" alt="Extra large portrait">
+</p>
 
-| Large, grouped by status | Small summary | Native macOS look |
-|---|---|---|
-| ![Large](docs/images/size-large-grouped.png) | ![Small](docs/images/size-small.png) | ![Native](docs/images/native-dark.png) |
+Small shows a count and a sparkline, medium and large show tickets, extra large splits them into two columns, and extra large portrait (macOS 27 and later) is one tall column.
 
-![Extra large](docs/images/size-xl.png)
+### Four colors
+
+Each theme in small, medium and large. Pick one per widget in *Edit Widget*.
+
+![Jira Blue](docs/images/colorway-jiraBlue.png)
+![Midnight](docs/images/colorway-midnight.png)
+![Forest](docs/images/colorway-forest.png)
+![Sunset](docs/images/colorway-sunset.png)
+
+### Native macOS look
+
+The same widget with *Style* set to *Native macOS*: system fonts and colors, light and dark, and accent tinting.
+
+<p align="center">
+  <img src="docs/images/native-light.png" width="364" alt="Native, light">
+  <img src="docs/images/native-dark.png" width="364" alt="Native, dark">
+</p>
 
 All screenshots use made-up tickets. `tools/snapshots/render.sh` regenerates them.
 
