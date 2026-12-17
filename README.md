@@ -42,7 +42,7 @@ a sort order. One widget can show your sprint, another your bugs, a third whatev
 
 **Five sizes:** small, medium, large, extra large (two columns) and extra large portrait (macOS 27 and later). Small defaults to a summary card with a big count and a sparkline; the rest show a ticket list.
 
-**Five themes:** Jira Blue (follows light and dark), Midnight, Forest, Sunset, or *Native macOS* (system fonts and colors, with accent and tinted rendering). One setting in Edit Widget, per widget.
+**Thirteen themes:** Jira Blue (follows light and dark), Midnight, Forest, Sunset, Graphite, Rose, Ocean, Lavender, Mono Light, Mono Dark, Sand, Mint, or *Native macOS* (system fonts and colors, with accent and tinted rendering). Choose one per widget in Edit Widget, or set a default in the app's *Appearance* settings and leave widgets on *App default* so they all follow it.
 
 **Paging:** widgets cannot scroll, so the header carries previous and next buttons with a page counter.
 
@@ -87,6 +87,12 @@ Each Jira theme in small, medium and large. Pick one per widget in *Edit Widget*
 ![Midnight](docs/images/colorway-midnight.png)
 ![Forest](docs/images/colorway-forest.png)
 ![Sunset](docs/images/colorway-sunset.png)
+
+### More themes
+
+Graphite, Rose, Ocean, Lavender, Mono Light, Mono Dark, Sand and Mint. The picker in the app's Settings shows a live preview of every theme.
+
+![More themes](docs/images/more-themes.png)
 
 ### Native macOS look
 
