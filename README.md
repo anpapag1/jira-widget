@@ -86,15 +86,15 @@ You need a Mac on macOS 15 or later, Xcode, and a Jira Cloud account.
 4. Open Settings from the menu bar icon and enter your Jira site, your email and an [API token](https://id.atlassian.com/manage-profile/security/api-tokens). Press *Test connection*, then *Save*.
 5. Right-click the desktop, choose *Edit Widgets*, search for Jira and drag it out. Right-click it and choose *Edit Widget* to set the JQL.
 
-### Without an Apple Developer account
+### Download (no Apple Developer account needed)
 
-`scripts/build-sideload.sh` builds `dist/JiraWidget.zip`, an ad-hoc signed copy for Apple Silicon Macs that you can hand to someone else.
+Grab `JiraWidget.zip` from the [latest release](https://github.com/anpapag1/jira-widget/releases/latest). It is an ad-hoc signed build for Apple Silicon Macs on macOS 15 or later. You can also build it yourself with `scripts/build-sideload.sh`.
 
 1. Unzip it and move `JiraWidget.app` to `/Applications`.
 2. Right-click, choose *Open*, then *Open* again. If macOS says the app is damaged, run `xattr -cr /Applications/JiraWidget.app` and try once more.
 3. Continue from step 4 above.
 
-> **Note on the sideload build:** Keychain sharing between the app and the widget needs an Apple-signed build, so this version keeps your login in `~/Library/Application Support/JiraWidget/credentials.json` instead (folder `0700`, file `0600`). That is a plain file readable by your user account, which is weaker than the Keychain. The build is also experimental: I have verified its signature and entitlements, but not yet that macOS lists the widget on every setup.
+> **Note on the sideload build:** Keychain sharing between the app and the widget needs an Apple-signed build, so this version keeps your login in `~/Library/Application Support/JiraWidget/credentials.json` instead (folder `0700`, file `0600`). That is a plain file readable by your user account, which is weaker than the Keychain. I have run this build end to end on one Mac (macOS 27, Apple Silicon): the widget loads, reads the login file and shows tickets. I have not tried it on a second Mac with a downloaded, quarantined copy, so the first-launch steps above are the part most likely to need a tweak.
 
 ---
 
