@@ -15,8 +15,7 @@ Native macOS widget (small, medium, large) that shows the results of a JQL query
 Edit a widget to set its JQL and layout: Automatic (small = summary, others = list), Issue list, or Summary with chart. The chart is built from the counts the widget sees on each refresh, so it fills in over time.
 
 ## Widgets
-- **Jira filter**: Jira-styled cards.
-- **Jira filter (native look)**: standard macOS styling, accent/tinted modes, extra-large size.
+- **Jira filter**: one widget with a Style option in Edit Widget: Jira (colored cards, themes) or Native macOS (system fonts and colors, accent/tinted modes).
 
 Taps: macOS delivers widget links to the app, which forwards links on your own Jira site to the browser and hides itself.
 
