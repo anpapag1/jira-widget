@@ -10,3 +10,6 @@ Native macOS widget (small, medium, large) that shows the results of a JQL query
 
 ## Tests
 `swift test --package-path JiraKit`
+
+## Layouts
+Edit a widget to set its JQL and layout: Automatic (small = summary, others = list), Issue list, or Summary with chart. The chart is built from the counts the widget sees on each refresh, so it fills in over time.

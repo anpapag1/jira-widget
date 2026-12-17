@@ -8,6 +8,8 @@ struct JiraEntry: TimelineEntry {
     let jql: String
     let site: URL?
     let content: WidgetContent
+    var layout: LayoutStyle = .automatic
+    var history: [Int] = []
 }
 
 struct JiraTimelineProvider: AppIntentTimelineProvider {
@@ -21,7 +23,7 @@ struct JiraTimelineProvider: AppIntentTimelineProvider {
             JiraIssue(key: "WEB-138", summary: "Fix login redirect on Safari", status: "To Do", priority: "Medium", assigneeInitials: "AP", dueDate: nil),
             JiraIssue(key: "WEB-131", summary: "Update privacy policy", status: "Done", statusCategory: "done", priority: "Low", assigneeInitials: "AP", dueDate: nil),
         ]
-        return JiraEntry(date: .now, jql: defaultJQL, site: nil, content: .issues(issues, total: 12))
+        return JiraEntry(date: .now, jql: defaultJQL, site: nil, content: .issues(issues, total: 12), layout: .automatic, history: [9, 10, 8, 11, 10, 12, 12])
     }
 
     func snapshot(for configuration: SelectFilterIntent, in context: Context) async -> JiraEntry {
@@ -34,13 +36,16 @@ struct JiraTimelineProvider: AppIntentTimelineProvider {
     }
 
     private func entry(for cfg: SelectFilterIntent, family: WidgetFamily) async -> JiraEntry {
-        let limit: Int
-        switch family {
-        case .systemSmall: limit = 1
-        case .systemMedium: limit = 4
-        default: limit = 8
-        }
+        let limit = rowLimit(for: family)
         let content = await loadContent(jql: cfg.jql, rowLimit: limit, store: widgetStore) { JiraClient(credentials: $0) }
-        return JiraEntry(date: .now, jql: effectiveJQL(cfg.jql), site: widgetStore.load()?.site, content: content)
+        let jql = effectiveJQL(cfg.jql)
+        var history: [Int] = []
+        switch content {
+        case .issues(_, let total): history = HistoryStore().record(count: total, key: String(jql.hashValue), now: .now)
+        case .empty: history = HistoryStore().record(count: 0, key: String(jql.hashValue), now: .now)
+        case .error: break
+        }
+        return JiraEntry(date: .now, jql: jql, site: widgetStore.load()?.site, content: content,
+                         layout: cfg.layout, history: history)
     }
 }
