@@ -23,7 +23,7 @@ struct JiraFilterWidget: Widget {
             }
         }
         .configurationDisplayName("Jira filter")
-        .description("Shows the results of a JQL query, in a Jira theme or the native macOS style.")
+        .description("Your Jira tickets from any JQL query, in 13 themes or the native macOS look.")
         .supportedFamilies(supportedWidgetFamilies())
     }
 }

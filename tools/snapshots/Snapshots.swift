@@ -106,7 +106,10 @@ private struct Bare: View {
 private func renderFigmaAssets(to out: URL, iconDir: URL) {
     try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
     let themes: [(WidgetTheme, String, String)] = [(.jiraBlue, "jira-blue", "My sprint"), (.midnight, "midnight", "On call"),
-                                                    (.forest, "forest", "Backlog"), (.sunset, "sunset", "Release 4.2"), (.native, "native", "")]
+                                                    (.forest, "forest", "Backlog"), (.sunset, "sunset", "Release 4.2"), (.native, "native", ""),
+                                                    (.graphite, "graphite", "Triage"), (.rose, "rose", "Design"), (.ocean, "ocean", "Platform"),
+                                                    (.lavender, "lavender", "Research"), (.monoLight, "mono-light", "Inbox"), (.monoDark, "mono-dark", "Night shift"),
+                                                    (.sand, "sand", "Roadmap"), (.mint, "mint", "Fresh")]
     for (t, label, name) in themes {
         for (f, fname) in [(WidgetFamily.systemSmall, "small"), (.systemMedium, "medium"), (.systemLarge, "large")] {
             save(Bare(e: entry(theme: t, name: name, assignee: true), family: f, dark: false), "widget-\(label)-\(fname)", in: out)
@@ -119,6 +122,7 @@ private func renderFigmaAssets(to out: URL, iconDir: URL) {
         save(Bare(e: entry(theme: .jiraBlue, name: "My sprint", assignee: true), family: .systemExtraLargePortrait, dark: false), "widget-jira-blue-portrait", in: out)
     }
     save(IconArt(size: 512, dir: iconDir).padding(0), "app-icon", in: out)
+    save(IconArt(size: 412, dir: iconDir).padding(50), "app-icon-1024", in: out)
 }
 
 @MainActor
@@ -136,6 +140,7 @@ private func renderAll() {
     for (t, n) in [(WidgetTheme.jiraBlue, "My sprint"), (.midnight, "On call"), (.forest, "Backlog"), (.sunset, "Release 4.2")] {
         save(Colorway(theme: t, name: n), "colorway-\(t.rawValue)", in: dir)
     }
+    save(MoreThemes(), "more-themes", in: dir)
     save(Card(e: entry(theme: .jiraBlue, assignee: true), family: .systemMedium, dark: false), "size-medium", in: dir)
     save(Card(e: entry(theme: .jiraBlue, assignee: true), family: .systemLarge, dark: false), "size-large", in: dir)
     // Sizes (Jira blue)
@@ -234,6 +239,26 @@ private struct Showcase: View {
 
 /// One row per theme: small, medium and large side by side.
 @MainActor
+private struct MoreThemes: View {
+    private let items: [(WidgetTheme, String)] = [
+        (.graphite, "Triage"), (.rose, "Design"), (.ocean, "Platform"), (.lavender, "Research"),
+        (.monoLight, "Inbox"), (.monoDark, "Night shift"), (.sand, "Roadmap"), (.mint, "Fresh"),
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<4, id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<2, id: \.self) { col in
+                        let item = items[row * 2 + col]
+                        Card(e: entry(theme: item.0, name: item.1, assignee: true), family: .systemMedium, dark: false)
+                    }
+                }
+            }
+        }
+    }
+}
+
 private struct Colorway: View {
     let theme: WidgetTheme
     let name: String

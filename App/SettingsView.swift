@@ -3,6 +3,7 @@ import WidgetKit
 import JiraKit
 
 let sharedStore = CredentialStore.forBundle()
+let sharedPrefs = PreferencesStore.forBundle()
 
 private enum Status: Equatable {
     case idle, saved, testing
@@ -19,22 +20,30 @@ struct SettingsView: View {
     @State private var atLogin = LoginItem.isEnabled
     @State private var notify = NotificationMonitor.shared.isEnabled
     @State private var notifyDenied = false
+    @State private var defaultTheme = WidgetTheme.jiraBlue
 
     private let accent = Color(red: 0.09, green: 0.41, blue: 0.86)
 
     var body: some View {
+        ScrollView {
+            content
+        }
+        .frame(height: 680)
+        .tint(accent)
+        .onAppear(perform: loadExisting)
+    }
+
+    private var content: some View {
         VStack(spacing: 16) {
             header
             card("Connection") { connection }
+            card("Appearance") { appearance }
             card("General") { general }
             Text("To add a widget: right-click the desktop, choose Edit Widgets and search for Jira. Edit a widget to set its JQL, name, theme and layout.")
                 .font(.caption).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(22)
-        .frame(width: 480)
-        .tint(accent)
-        .onAppear(perform: loadExisting)
     }
 
     // MARK: sections
@@ -111,6 +120,19 @@ struct SettingsView: View {
         }
     }
 
+    private var appearance: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Default theme. Widgets set to \"App default\" use it and follow when you change it.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: 4), spacing: 14) {
+                ForEach(WidgetTheme.allCases) { theme in
+                    ThemeTile(theme: theme, selected: theme == defaultTheme) { chooseTheme(theme) }
+                }
+            }
+        }
+    }
+
     private var general: some View {
         VStack(alignment: .leading, spacing: 12) {
             Toggle("Start at login", isOn: Binding(
@@ -166,8 +188,15 @@ struct SettingsView: View {
 
     // MARK: actions
 
+    private func chooseTheme(_ theme: WidgetTheme) {
+        defaultTheme = theme
+        try? sharedPrefs.save(Preferences(defaultTheme: theme.rawValue))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     private func loadExisting() {
         atLogin = LoginItem.isEnabled
+        defaultTheme = WidgetTheme(rawValue: sharedPrefs.load().defaultTheme ?? "") ?? .jiraBlue
         guard let c = sharedStore.load() else { return }
         site = (c.site.host() ?? "") + (c.site.port.map { ":\($0)" } ?? "")
         email = c.email; token = c.apiToken

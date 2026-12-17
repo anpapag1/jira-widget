@@ -17,6 +17,7 @@ targets:
     platform: macOS
     sources:
       - path: Snapshots.swift
+      - path: ../../Shared
       - path: ../../Widget
         excludes: ["JiraWidgetBundle.swift", "Info.plist", "*.entitlements"]
     dependencies:
