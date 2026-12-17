@@ -8,6 +8,7 @@ private let utc = TimeZone(identifier: "UTC")!
 struct NativeWidgetView: View {
     let entry: JiraEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var roomy: Bool { family == .systemLarge || family == .systemExtraLarge }
     private var showSummary: Bool {
@@ -138,7 +139,7 @@ struct NativeWidgetView: View {
             Spacer(minLength: 4)
             Text(i.status).font(.caption2.weight(.medium)).lineLimit(1)
                 .padding(.horizontal, 7).padding(.vertical, 2)
-                .background(.quaternary, in: Capsule())
+                .background(renderingMode == .fullColor ? Color.primary.opacity(0.08) : Color.primary.opacity(0.22), in: Capsule())
         }
         .padding(.vertical, roomy ? 5 : 4)
         if let site = entry.site {

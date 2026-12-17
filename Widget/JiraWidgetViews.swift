@@ -7,6 +7,8 @@ private let utc = TimeZone(identifier: "UTC")!
 struct JiraWidgetView: View {
     let entry: JiraEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    private var accented: Bool { renderingMode != .fullColor }
 
     private var big: Bool { family == .systemLarge }
     private var showSummary: Bool {
@@ -77,7 +79,7 @@ struct JiraWidgetView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
-                    if idx > 0 { Jira.divider.frame(height: 1) }
+                    if idx > 0 { Jira.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
                     row(issue)
                 }
                 Spacer(minLength: 0)
@@ -112,14 +114,19 @@ struct JiraWidgetView: View {
         if let site = entry.site { Link(destination: site) { content.contentShape(Rectangle()) } } else { content }
     }
 
+    @ViewBuilder
     private func pill(_ i: JiraIssue) -> some View {
         let c = Jira.status(i.statusCategory)
-        return Text(i.status)
+        let label = Text(i.status)
             .font(.system(size: big ? 11 : 10, weight: .semibold))
             .lineLimit(1)
-            .foregroundStyle(c.pillFG)
             .padding(.horizontal, big ? 9 : 8).padding(.vertical, 3)
-            .background(c.pillBG, in: Capsule())
+        if accented {
+            // Out of focus / tinted: colors flatten to one tint, so use text plus a faint fill.
+            label.foregroundStyle(.primary).background(Color.primary.opacity(0.22), in: Capsule())
+        } else {
+            label.foregroundStyle(c.pillFG).background(c.pillBG, in: Capsule())
+        }
     }
 
     @ViewBuilder
