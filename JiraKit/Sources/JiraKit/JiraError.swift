@@ -7,6 +7,7 @@ public enum JiraError: Error, Equatable, Sendable {
     case offline
     case server(Int)
     case decoding
+    case noTransition
 
     public var userMessage: String {
         switch self {
@@ -16,6 +17,7 @@ public enum JiraError: Error, Equatable, Sendable {
         case .offline: "Can't reach Jira"
         case .server(let c): "Jira error \(c)"
         case .decoding: "Unexpected response from Jira"
+        case .noTransition: "No next status available for this ticket"
         }
     }
 }

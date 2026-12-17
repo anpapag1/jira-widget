@@ -49,14 +49,28 @@ public struct JiraClient: Sendable {
         do { return try parseSearchResponse(data) } catch { throw JiraError.decoding }
     }
 
+    /// Moves a ticket to its next status (To Do → In Progress → Done). Returns the new status name.
+    public func advance(issueKey: String, from category: String) async throws -> String {
+        guard isValidIssueKey(issueKey), nextCategory(after: category) != nil else { throw JiraError.noTransition }
+        let path = "rest/api/3/issue/\(issueKey)/transitions"
+        let list = try parseTransitions(try await send(path, method: "GET", body: nil))
+        guard let t = pickTransition(list, from: category) else { throw JiraError.noTransition }
+        _ = try await send(path, method: "POST", body: ["transition": ["id": t.id]])
+        return t.toName
+    }
+
     private func post(_ path: String, body: [String: Any]) async throws -> Data {
+        try await send(path, method: "POST", body: body)
+    }
+
+    private func send(_ path: String, method: String, body: [String: Any]?) async throws -> Data {
         var req = URLRequest(url: credentials.site.appendingPathComponent(path))
-        req.httpMethod = "POST"
+        req.httpMethod = method
         let auth = Data("\(credentials.email):\(credentials.apiToken)".utf8).base64EncodedString()
         req.setValue("Basic \(auth)", forHTTPHeaderField: "Authorization")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        if let body { req.httpBody = try JSONSerialization.data(withJSONObject: body) }
 
         let data: Data, http: HTTPURLResponse
         do { (data, http) = try await transport.send(req) }

@@ -165,6 +165,17 @@ struct JiraWidgetView: View {
 
 
     /// Assignee icon: the downloaded avatar, else initials, else a placeholder person.
+
+    @ViewBuilder
+    private func advanceButton(_ i: JiraIssue) -> some View {
+        if entry.quickActions, nextCategory(after: i.statusCategory) != nil {
+            Button(intent: AdvanceIssueIntent(issueKey: i.key, category: i.statusCategory)) {
+                Image(systemName: "arrow.right.circle.fill").font(.system(size: 16)).foregroundStyle(pal.blue)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
     @ViewBuilder
     private func assigneeBadge(_ i: JiraIssue) -> some View {
         if entry.showAssignee {
@@ -203,6 +214,7 @@ struct JiraWidgetView: View {
             }
             Spacer(minLength: 4)
             assigneeBadge(i)
+            advanceButton(i)
             pill(i)
         }
         .padding(.vertical, big ? 5 : 4)

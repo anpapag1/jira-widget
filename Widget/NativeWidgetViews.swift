@@ -151,6 +151,17 @@ struct NativeWidgetView: View {
 
 
     /// Assignee icon: the downloaded avatar, else initials, else a placeholder person.
+
+    @ViewBuilder
+    private func advanceButton(_ i: JiraIssue) -> some View {
+        if entry.quickActions, nextCategory(after: i.statusCategory) != nil {
+            Button(intent: AdvanceIssueIntent(issueKey: i.key, category: i.statusCategory)) {
+                Image(systemName: "arrow.right.circle.fill").font(.system(size: 16)).foregroundStyle(.tint)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
     @ViewBuilder
     private func assigneeBadge(_ i: JiraIssue) -> some View {
         if entry.showAssignee {
@@ -189,6 +200,7 @@ struct NativeWidgetView: View {
             }
             Spacer(minLength: 4)
             assigneeBadge(i)
+            advanceButton(i)
             Text(i.status).font(.caption2.weight(.medium)).lineLimit(1)
                 .padding(.horizontal, 7).padding(.vertical, 2)
                 .background(renderingMode == .fullColor ? Color.primary.opacity(0.08) : Color.primary.opacity(0.22), in: Capsule())

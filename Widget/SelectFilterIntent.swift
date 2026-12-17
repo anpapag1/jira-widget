@@ -43,6 +43,9 @@ struct SelectFilterIntent: WidgetConfigurationIntent {
     @Parameter(title: "Theme", description: "Colors for the Jira-styled widget.", default: .jiraBlue)
     var theme: WidgetTheme
 
+    @Parameter(title: "Quick status change", description: "Adds a button on each ticket that moves it to the next status in Jira.", default: false)
+    var quickActions: Bool
+
     @Parameter(title: "Sort by", default: .jira)
     var sort: SortChoice
 
