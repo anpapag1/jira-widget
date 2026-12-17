@@ -38,6 +38,7 @@ targets:
         CFBundleDisplayName: Jira Widget
         KeychainGroup: "$(AppIdentifierPrefix)com.local.jirawidget.k7q2x9"
         LSMinimumSystemVersion: "15.0"
+        LSUIElement: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.local.jirawidget.k7q2x9
