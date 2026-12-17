@@ -76,37 +76,40 @@ struct NativeWidgetView: View {
     private func list(_ issues: [JiraIssue], total: Int) -> some View {
         let per = rowLimit(for: family)
         let shown = Array(issues.dropFirst(entry.page * per).prefix(per))
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 0) {
-                header(total: total)
-                ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
-                    if idx > 0 { Divider() }
-                    row(issue)
-                }
-                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 0) {
+            header(total: total)
+            ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
+                if idx > 0 { Divider() }
+                row(issue)
             }
-            if entry.pages > 1 {
-                PagerBar(key: entry.pageKey, page: entry.page, pages: entry.pages,
-                         tint: .accentColor, track: Color.primary.opacity(0.12))
-                    .widgetAccentable()
-                    .padding(.top, 2)
-            }
+            Spacer(minLength: 0)
         }
     }
 
     @ViewBuilder
     private func header(total: Int) -> some View {
-        let content = HStack(spacing: 6) {
+        let brand = HStack(spacing: 6) {
             Image(systemName: "checklist").foregroundStyle(.tint).widgetAccentable()
             Text("Issues").font(.headline)
             Text("\(total)").font(.subheadline).foregroundStyle(.secondary)
-            Spacer()
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+            Spacer(minLength: 0)
+        }
+        let open = Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+            .foregroundStyle(.tertiary).frame(width: 18, height: 24)
+        HStack(spacing: 6) {
+            if let site = entry.site {
+                Link(destination: filterURL(site: site, jql: entry.jql)) { brand.contentShape(Rectangle()) }
+            } else { brand }
+            if entry.pages > 1 {
+                PageNav(key: entry.pageKey, page: entry.page, pages: entry.pages,
+                        tint: .accentColor, fill: Color.primary.opacity(0.1))
+                    .widgetAccentable()
+            }
+            if let site = entry.site {
+                Link(destination: filterURL(site: site, jql: entry.jql)) { open.contentShape(Rectangle()) }
+            } else { open }
         }
         .padding(.bottom, 4)
-        if let site = entry.site {
-            Link(destination: filterURL(site: site, jql: entry.jql)) { content.contentShape(Rectangle()) }
-        } else { content }
     }
 
     private func statusColor(_ category: String) -> Color {

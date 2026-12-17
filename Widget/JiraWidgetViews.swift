@@ -75,36 +75,39 @@ struct JiraWidgetView: View {
     private func list(_ issues: [JiraIssue], total: Int) -> some View {
         let per = rowLimit(for: family)
         let shown = Array(issues.dropFirst(entry.page * per).prefix(per))
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
-                    if idx > 0 { Jira.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
-                    row(issue)
-                }
-                Spacer(minLength: 0)
-                if big { footer }
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            ForEach(Array(shown.enumerated()), id: \.element.key) { idx, issue in
+                if idx > 0 { Jira.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
+                row(issue)
             }
-            if entry.pages > 1 {
-                PagerBar(key: entry.pageKey, page: entry.page, pages: entry.pages,
-                         tint: Jira.blue, track: Jira.divider)
-                    .padding(.top, 2)
-            }
+            Spacer(minLength: 0)
+            if big { footer }
         }
     }
 
     @ViewBuilder
     private var header: some View {
-        let content = HStack(spacing: 8) {
+        let brand = HStack(spacing: 8) {
             JiraMark().frame(width: big ? 26 : 22, height: big ? 26 : 22)
             Text("Jira").font(.system(size: big ? 21 : 18, weight: .semibold)).foregroundStyle(Jira.text)
-            Spacer()
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Jira.subtle)
+            Spacer(minLength: 0)
+        }
+        let open = Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Jira.subtle).frame(width: 18, height: 24)
+        HStack(spacing: 6) {
+            if let site = entry.site {
+                Link(destination: filterURL(site: site, jql: entry.jql)) { brand.contentShape(Rectangle()) }
+            } else { brand }
+            if entry.pages > 1 {
+                PageNav(key: entry.pageKey, page: entry.page, pages: entry.pages,
+                        tint: Jira.blue, fill: accented ? Color.primary.opacity(0.18) : Jira.blue.opacity(0.12))
+            }
+            if let site = entry.site {
+                Link(destination: filterURL(site: site, jql: entry.jql)) { open.contentShape(Rectangle()) }
+            } else { open }
         }
         .padding(.bottom, big ? 6 : 3)
-        if let site = entry.site {
-            Link(destination: filterURL(site: site, jql: entry.jql)) { content.contentShape(Rectangle()) }
-        } else { content }
     }
 
     @ViewBuilder
