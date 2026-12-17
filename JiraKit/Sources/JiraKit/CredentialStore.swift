@@ -7,7 +7,7 @@ public struct CredentialStore: Sendable {
     let service: String
     let accessGroup: String?
 
-    public init(service: String = "com.local.JiraWidget", accessGroup: String? = nil) {
+    public init(service: String = "com.local.jirawidget.k7q2x9", accessGroup: String? = nil) {
         self.service = service; self.accessGroup = accessGroup
     }
 
