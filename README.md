@@ -29,7 +29,7 @@ The app runs as a menu bar item only (no Dock icon) and starts at login. The men
 `killall JiraWidget; cp -R ~/Library/Developer/Xcode/DerivedData/JiraWidget-*/Build/Products/Debug/JiraWidget.app ~/Applications/ && open ~/Applications/JiraWidget.app`
 
 ## Widget options and sizes
-- Edit Widget: JQL, Name (custom title), Show assignee icon, Theme (Jira Blue, Midnight, Forest, Sunset; Jira-styled widget only), Quick status change, Sort by, Group by status, Layout.
+- Edit Widget: JQL, Name (custom title), Show assignee icon, Style (Jira or Native macOS), Theme (Jira Blue, Midnight, Forest, Sunset; Jira style only), Quick status change, Sort by, Group by status, Layout.
 - Sizes: small, medium, large, extra large (two columns) and extra large portrait (macOS 27+).
 - If macOS shows an old set of sizes in the gallery, bump `CURRENT_PROJECT_VERSION` in `project.yml`, regenerate and reinstall; macOS caches widget descriptions per build number.
 

@@ -16,6 +16,16 @@ enum SortChoice: String, AppEnum {
     var order: IssueSort { IssueSort(rawValue: rawValue) ?? .jira }
 }
 
+enum WidgetLook: String, AppEnum {
+    case jira, native
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Style"
+    static let caseDisplayRepresentations: [WidgetLook: DisplayRepresentation] = [
+        .jira: "Jira",
+        .native: "Native macOS",
+    ]
+}
+
 enum LayoutStyle: String, AppEnum {
     case automatic, list, summary
 
@@ -40,7 +50,10 @@ struct SelectFilterIntent: WidgetConfigurationIntent {
     @Parameter(title: "Show assignee icon", description: "Show each ticket's assignee avatar (or initials) in the list.", default: false)
     var showAssignee: Bool
 
-    @Parameter(title: "Theme", description: "Colors for the Jira-styled widget.", default: .jiraBlue)
+    @Parameter(title: "Style", description: "Jira colors, or the standard macOS widget look.", default: .jira)
+    var look: WidgetLook
+
+    @Parameter(title: "Theme", description: "Colors for the Jira style. Ignored in the native style.", default: .jiraBlue)
     var theme: WidgetTheme
 
     @Parameter(title: "Quick status change", description: "Adds a button on each ticket that moves it to the next status in Jira.", default: false)
