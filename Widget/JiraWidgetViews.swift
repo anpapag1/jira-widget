@@ -76,7 +76,7 @@ struct JiraWidgetView: View {
     @ViewBuilder
     private func list(_ issues: [JiraIssue], total: Int) -> some View {
         let per = rowLimit(for: family)
-        let shown = Array(issues.dropFirst(entry.page * per).prefix(per))
+        let shown = Array(buildItems(issues, groupByStatus: entry.groupByStatus).dropFirst(entry.page * per).prefix(per))
         VStack(alignment: .leading, spacing: 0) {
             header
             rowsBody(shown)
@@ -87,7 +87,7 @@ struct JiraWidgetView: View {
 
 
     @ViewBuilder
-    private func rowsBody(_ shown: [JiraIssue]) -> some View {
+    private func rowsBody(_ shown: [ListItem]) -> some View {
         if family == .systemExtraLarge {
             let half = (shown.count + 1) / 2
             HStack(alignment: .top, spacing: 20) {
@@ -99,12 +99,23 @@ struct JiraWidgetView: View {
         }
     }
 
+
+    private func groupHeader(_ title: String) -> some View {
+        Text(title).font(.system(size: 10, weight: .bold)).tracking(0.6)
+            .foregroundStyle(pal.subtle).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 6).padding(.bottom, 2)
+    }
+
     @ViewBuilder
-    private func column(_ rows: [JiraIssue]) -> some View {
+    private func column(_ rows: [ListItem]) -> some View {
         VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.element.key) { idx, issue in
-                if idx > 0 { pal.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
-                row(issue)
+            ForEach(Array(rows.enumerated()), id: \.offset) { idx, item in
+                switch item {
+                case .header(let title): groupHeader(title)
+                case .issue(let issue):
+                    if idx > 0, rows[idx - 1].issue != nil { pal.divider.frame(height: 1).opacity(accented ? 0.35 : 1) }
+                    row(issue)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .top)

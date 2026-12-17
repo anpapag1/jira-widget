@@ -11,6 +11,7 @@ struct JiraEntry: TimelineEntry {
     var layout: LayoutStyle = .automatic
     var name: String = ""
     var showAssignee: Bool = false
+    var groupByStatus: Bool = false
     var theme: WidgetTheme = .jiraBlue
     var avatars: [String: Data] = [:]
     var history: [Int] = []
@@ -46,7 +47,10 @@ struct JiraTimelineProvider: AppIntentTimelineProvider {
         let perPage = rowLimit(for: family)
         let isList = cfg.layout == .list || (cfg.layout == .automatic && family != .systemSmall)
         let fetchLimit = isList ? 30 : 1
-        let content = await loadContent(jql: cfg.jql, rowLimit: fetchLimit, store: widgetStore) { JiraClient(credentials: $0) }
+        var content = await loadContent(jql: cfg.jql, rowLimit: fetchLimit, store: widgetStore) { JiraClient(credentials: $0) }
+        if case .issues(let list, let total) = content {
+            content = .issues(sortIssues(list, by: cfg.sort.order), total: total)
+        }
         let jql = effectiveJQL(cfg.jql)
         let key = stableKey(jql)
         var history: [Int] = []
@@ -56,7 +60,7 @@ struct JiraTimelineProvider: AppIntentTimelineProvider {
         case .issues(let issues, let total):
             history = HistoryStore().record(count: total, key: key, now: .now)
             if isList {
-                pages = PageStore.pageCount(items: issues.count, perPage: perPage)
+                pages = PageStore.pageCount(items: buildItems(issues, groupByStatus: cfg.groupByStatus).count, perPage: perPage)
                 PageStore().setPages(pages, key: pageKey)
                 page = PageStore().current(key: pageKey)
             }
@@ -65,10 +69,10 @@ struct JiraTimelineProvider: AppIntentTimelineProvider {
         }
         var avatars: [String: Data] = [:]
         if cfg.showAssignee, isList, case .issues(let all, _) = content, let creds = widgetStore.load() {
-            let visible = Array(all.dropFirst(page * perPage).prefix(perPage))
+            let visible = buildItems(all, groupByStatus: cfg.groupByStatus).dropFirst(page * perPage).prefix(perPage).compactMap(\.issue)
             avatars = await fetchAvatars(for: visible, credentials: creds)
         }
         return JiraEntry(date: .now, jql: jql, site: widgetStore.load()?.site, content: content,
-                         layout: cfg.layout, name: cfg.name, showAssignee: cfg.showAssignee, theme: cfg.theme, avatars: avatars, history: history, page: page, pages: pages, pageKey: pageKey)
+                         layout: cfg.layout, name: cfg.name, showAssignee: cfg.showAssignee, groupByStatus: cfg.groupByStatus, theme: cfg.theme, avatars: avatars, history: history, page: page, pages: pages, pageKey: pageKey)
     }
 }

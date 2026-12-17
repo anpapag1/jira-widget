@@ -2,6 +2,20 @@ import AppIntents
 import WidgetKit
 import JiraKit
 
+enum SortChoice: String, AppEnum {
+    case jira, dueDate, priority, status
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Sort by"
+    static let caseDisplayRepresentations: [SortChoice: DisplayRepresentation] = [
+        .jira: "Jira order (from the JQL)",
+        .dueDate: "Due date",
+        .priority: "Priority",
+        .status: "Status",
+    ]
+
+    var order: IssueSort { IssueSort(rawValue: rawValue) ?? .jira }
+}
+
 enum LayoutStyle: String, AppEnum {
     case automatic, list, summary
 
@@ -28,6 +42,12 @@ struct SelectFilterIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Theme", description: "Colors for the Jira-styled widget.", default: .jiraBlue)
     var theme: WidgetTheme
+
+    @Parameter(title: "Sort by", default: .jira)
+    var sort: SortChoice
+
+    @Parameter(title: "Group by status", description: "Adds a heading for each status.", default: false)
+    var groupByStatus: Bool
 
     @Parameter(title: "Layout", default: .automatic)
     var layout: LayoutStyle
