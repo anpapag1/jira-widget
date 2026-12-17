@@ -50,15 +50,13 @@ extension Jira {
     }
 }
 
-/// Header mark: a stacked-layers glyph in Jira blue, sized to stay inside its frame.
+/// The Jira logo, from the bundled vector-rendered asset (the artwork carries its own margin).
 struct JiraMark: View {
     var body: some View {
-        Image(systemName: "square.3.layers.3d.top.filled")
+        Image("JiraLogo")
             .resizable()
             .scaledToFit()
-            .symbolRenderingMode(.palette)
-            .foregroundStyle(Jira.blue, Jira.blue.opacity(0.65), Jira.blue.opacity(0.35))
-            .padding(2)
+            .scaleEffect(1.45)
     }
 }
 
