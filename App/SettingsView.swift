@@ -4,42 +4,162 @@ import JiraKit
 
 let sharedStore = CredentialStore(accessGroup: Bundle.main.object(forInfoDictionaryKey: "KeychainGroup") as? String)
 
+private enum Status: Equatable {
+    case idle, saved, testing
+    case ok(String)
+    case failed(String)
+}
+
 struct SettingsView: View {
     @State private var site = ""
     @State private var email = ""
     @State private var token = ""
-    @State private var message = ""
-    @State private var busy = false
+    @State private var status: Status = .idle
+    @State private var showToken = false
+    @State private var atLogin = LoginItem.isEnabled
+
+    private let accent = Color(red: 0.09, green: 0.41, blue: 0.86)
 
     var body: some View {
-        Form {
-            TextField("Jira site", text: $site, prompt: Text("yourcompany.atlassian.net"))
-            TextField("Email", text: $email)
-            SecureField("API token", text: $token)
-            Link("Create an API token", destination: URL(string: "https://id.atlassian.com/manage-profile/security/api-tokens")!)
-                .font(.caption)
-            HStack {
-                Button("Save") { save() }
-                Button("Test connection") { Task { await test() } }
-                    .disabled(busy)
-            }
-            if !message.isEmpty {
-                Text(message).font(.callout).foregroundStyle(.secondary)
-            }
+        VStack(spacing: 16) {
+            header
+            card("Connection") { connection }
+            card("General") { general }
+            Text("To add a widget: right-click the desktop, choose Edit Widgets and search for Jira. Edit a widget to set its JQL, name, theme and layout.")
+                .font(.caption).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .formStyle(.grouped)
-        .padding()
+        .padding(22)
+        .frame(width: 480)
+        .tint(accent)
         .onAppear(perform: loadExisting)
     }
 
+    // MARK: sections
+
+    private var header: some View {
+        HStack(spacing: 14) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable().frame(width: 60, height: 60)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Jira Widget").font(.title2.weight(.bold))
+                Text("Connect your Jira Cloud account to power the widgets.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+    }
+
+    private var connection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            field("Jira site") {
+                TextField("yourcompany.atlassian.net", text: $site).textFieldStyle(.roundedBorder)
+            }
+            field("Email") {
+                TextField("you@company.com", text: $email).textFieldStyle(.roundedBorder)
+            }
+            field("API token") {
+                HStack(spacing: 6) {
+                    Group {
+                        if showToken { TextField("Paste your API token", text: $token) }
+                        else { SecureField("Paste your API token", text: $token) }
+                    }
+                    .textFieldStyle(.roundedBorder)
+                    Button { showToken.toggle() } label: {
+                        Image(systemName: showToken ? "eye.slash" : "eye").frame(width: 20)
+                    }
+                    .buttonStyle(.borderless)
+                    .help(showToken ? "Hide token" : "Show token")
+                }
+                Link("Create an API token on Atlassian",
+                     destination: URL(string: "https://id.atlassian.com/manage-profile/security/api-tokens")!)
+                    .font(.caption)
+            }
+
+            statusLine
+
+            HStack {
+                Button("Test connection") { Task { await test() } }
+                    .disabled(status == .testing)
+                Spacer()
+                Button("Save") { save() }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var statusLine: some View {
+        switch status {
+        case .idle: EmptyView()
+        case .saved: statusRow("checkmark.circle.fill", .green, "Saved. Widgets refreshed.")
+        case .testing:
+            HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Testing…").font(.callout).foregroundStyle(.secondary) }
+        case .ok(let m): statusRow("checkmark.circle.fill", .green, m)
+        case .failed(let m): statusRow("exclamationmark.triangle.fill", .red, m)
+        }
+    }
+
+    private func statusRow(_ symbol: String, _ color: Color, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: symbol).foregroundStyle(color)
+            Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var general: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Toggle("Start at login", isOn: Binding(
+                get: { atLogin },
+                set: { LoginItem.set($0); atLogin = LoginItem.isEnabled }
+            ))
+            HStack {
+                Button("Refresh widgets") { WidgetCenter.shared.reloadAllTimelines() }
+                Spacer()
+                Text(versionText).font(.caption).foregroundStyle(.tertiary)
+            }
+        }
+    }
+
+    // MARK: helpers
+
+    private var versionText: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+        return "Version \(v) (\(b))"
+    }
+
+    private func card<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.headline)
+            content()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func field<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.caption).foregroundStyle(.secondary)
+            content()
+        }
+    }
+
+    // MARK: actions
+
     private func loadExisting() {
+        atLogin = LoginItem.isEnabled
         guard let c = sharedStore.load() else { return }
-        site = (c.site.host() ?? "") + (c.site.port.map { ":\($0)" } ?? ""); email = c.email; token = c.apiToken
+        site = (c.site.host() ?? "") + (c.site.port.map { ":\($0)" } ?? "")
+        email = c.email; token = c.apiToken
     }
 
     private func current() -> Credentials? {
         guard let url = normalizeSiteURL(site), !email.isEmpty, !token.isEmpty else {
-            message = "Fill in site, email and API token."
+            status = .failed("Fill in the site, email and API token first.")
             return nil
         }
         return Credentials(site: url, email: email, apiToken: token)
@@ -50,17 +170,22 @@ struct SettingsView: View {
         do {
             try sharedStore.save(c)
             WidgetCenter.shared.reloadAllTimelines()
-            message = "Saved."
-        } catch { message = "Could not save to Keychain (status \((error as? CredentialStore.KeychainError)?.status ?? 0))." }
+            status = .saved
+        } catch {
+            status = .failed("Could not save to the Keychain (status \((error as? CredentialStore.KeychainError)?.status ?? 0)).")
+        }
     }
 
     private func test() async {
         guard let c = current() else { return }
-        busy = true; defer { busy = false }
+        status = .testing
         do {
             let r = try await JiraClient(credentials: c).search(jql: "created >= -3650d ORDER BY created DESC", maxResults: 1)
-            message = "Connected. Latest issue: \(r.issues.first?.key ?? "none")."
-        } catch let e as JiraError { message = e.userMessage }
-        catch { message = JiraError.offline.userMessage }
+            status = .ok("Connected. Latest issue: \(r.issues.first?.key ?? "none").")
+        } catch let e as JiraError {
+            status = .failed(e.userMessage)
+        } catch {
+            status = .failed(JiraError.offline.userMessage)
+        }
     }
 }
