@@ -5,3 +5,4 @@
 DerivedData/
 build/
 dist/
+tools/snapshots/Snapshots.xcodeproj

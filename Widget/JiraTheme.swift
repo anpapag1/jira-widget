@@ -129,3 +129,12 @@ func supportedWidgetFamilies() -> [WidgetFamily] {
     if #available(macOS 27, *) { f.append(.systemExtraLargePortrait) }
     return f
 }
+
+/// Lets tools/snapshots render a widget at a chosen size outside WidgetKit (widgetFamily is read-only).
+private struct FamilyOverrideKey: EnvironmentKey { static let defaultValue: WidgetFamily? = nil }
+extension EnvironmentValues {
+    var familyOverride: WidgetFamily? {
+        get { self[FamilyOverrideKey.self] }
+        set { self[FamilyOverrideKey.self] = newValue }
+    }
+}

@@ -1,48 +1,146 @@
-# Jira Widget
+<p align="center">
+  <img src="docs/images/banner.png" alt="Jira Widget" width="100%">
+</p>
 
-Native macOS widget (small, medium, large) that shows the results of a JQL query from Jira Cloud.
+# Jira Widget — Your JQL, right on your Mac desktop
 
-## Setup
-1. `brew install xcodegen`, then `xcodegen generate` in this folder.
-2. Open `JiraWidget.xcodeproj` in Xcode, add your Apple ID under Settings > Accounts, and pick your team under Signing & Capabilities for both targets.
-3. Run the `JiraWidget` scheme. Enter site, email and an API token (https://id.atlassian.com/manage-profile/security/api-tokens) and press Test connection, then Save.
-4. Add the widget from the macOS widget gallery and edit it to set the JQL.
+![Swift](https://img.shields.io/badge/Swift-6-F05138?style=flat&logo=swift&logoColor=white)
+![WidgetKit](https://img.shields.io/badge/WidgetKit-SwiftUI-0A84FF?style=flat&logo=apple&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS-15%2B-000000?style=flat&logo=macos&logoColor=white)
+![Jira Cloud](https://img.shields.io/badge/Jira-Cloud-0052CC?style=flat&logo=jira&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-66_passing-2EA043?style=flat)
+![License](https://img.shields.io/badge/License-MIT-purple?style=flat)
 
-## Tests
-`swift test --package-path JiraKit`
+---
 
-## Layouts
-Edit a widget to set its JQL and layout: Automatic (small = summary, others = list), Issue list, or Summary with chart. The chart is built from the counts the widget sees on each refresh, so it fills in over time.
+Checking Jira means opening a tab, waiting for the board to load, and clicking through to the one filter you actually care about.
+Most days I only want to know what is on my plate right now, and that is a glance, not a browser session.
 
-## Widgets
-- **Jira filter**: one widget with a Style option in Edit Widget: Jira (colored cards, themes) or Native macOS (system fonts and colors, accent/tinted modes).
+Jira Widget puts that glance on the desktop. Write a JQL query, pick a size and a look, and the results sit next to your other widgets,
+refreshing on their own. Click a ticket and it opens in Jira.
 
-Taps: macOS delivers widget links to the app, which forwards links on your own Jira site to the browser and hides itself.
+---
 
-## Paging and icon
-- List widgets fetch up to 30 issues and show a page at a time. Widgets can't scroll, so the header has previous/next buttons and a page counter.
-- The app icon is a layered Icon Composer file (`App/AppIcon.icon`): macOS renders the glass, dark and tinted versions itself.
+## Overview
 
-## Menu bar app
-The app runs as a menu bar item only (no Dock icon) and starts at login. The menu has Settings, Refresh Widgets, Open Jira, Start at Login and Quit. Install a build with:
-`killall JiraWidget; cp -R ~/Library/Developer/Xcode/DerivedData/JiraWidget-*/Build/Products/Debug/JiraWidget.app ~/Applications/ && open ~/Applications/JiraWidget.app`
+Jira Widget is a native macOS app made of two parts: a **WidgetKit extension** that shows the tickets, and a small **menu bar app**
+that holds your Jira login, the settings window and the notifications. There is no server in between. The widget talks straight to
+the Jira Cloud REST API with your email and an API token, and the token stays on your Mac.
 
-## Widget options and sizes
-- Edit Widget: JQL, Name (custom title), Show assignee icon, Style (Jira or Native macOS), Theme (Jira Blue, Midnight, Forest, Sunset; Jira style only), Quick status change, Sort by, Group by status, Layout.
-- Sizes: small, medium, large, extra large (two columns) and extra large portrait (macOS 27+).
-- If macOS shows an old set of sizes in the gallery, bump `CURRENT_PROJECT_VERSION` in `project.yml`, regenerate and reinstall; macOS caches widget descriptions per build number.
+Every widget you place is configured on its own. Right-click it, choose *Edit Widget*, and give it a JQL query, a name, a theme and
+a sort order. One widget can show your sprint, another your bugs, a third whatever is due this week.
 
-## Notifications and quick actions
-- Settings > General > "Notify me about my tickets": the menu bar app checks your assigned, unresolved tickets every 10 minutes and notifies for new assignments and tickets due today (first run only records a baseline). Clicking a notification opens the ticket.
-- Quick status change: an arrow button on each row moves the ticket To Do > In Progress > Done through Jira's transitions. It edits tickets in Jira.
+---
 
-## Sharing a ready-made build (no Apple Developer account)
-`scripts/build-sideload.sh` creates `dist/JiraWidget.zip`, an ad-hoc signed build for Apple Silicon Macs (macOS 15+).
+## Features
 
-Install on another Mac:
-1. Unzip and move `JiraWidget.app` to `/Applications` (or `~/Applications`).
-2. First launch: right-click the app, choose Open, then Open again. If macOS says it's damaged, run `xattr -cr /Applications/JiraWidget.app` and retry.
-3. Open Settings from the menu bar icon, enter your Jira site, email and API token.
-4. Right-click the desktop, Edit Widgets, search "Jira".
+**Any JQL, per widget:** each widget runs its own query, with its own name, so the desktop can hold as many views of Jira as you like.
 
-Differences from the signed build: the login is stored in `~/Library/Application Support/JiraWidget/credentials.json` (folder 0700, file 0600, readable by your user) instead of the Keychain, because Keychain sharing between the app and widget needs an Apple-signed build. The app itself isn't sandboxed; the widget is, with read access to that one folder.
+**Five sizes:** small, medium, large, extra large (two columns) and extra large portrait (macOS 27 and later). Small defaults to a summary card with a big count and a sparkline; the rest show a ticket list.
+
+**Two looks:** *Jira* (colored status squares, tinted status pills, Jira's own palette) or *Native macOS* (system fonts and colors, with accent and tinted rendering). It is one setting in Edit Widget.
+
+**Four themes:** Jira Blue (follows light and dark), Midnight, Forest and Sunset.
+
+**Paging:** widgets cannot scroll, so the header carries previous and next buttons with a page counter.
+
+**Sort and group:** keep Jira's order or sort by due date, priority or status, and optionally group the list under status headings.
+
+**Assignee icons:** show each ticket's avatar, with initials as a fallback.
+
+**Quick status change:** an arrow button on a ticket moves it To Do, In Progress, Done through Jira's own transitions. It is off by default because it edits real tickets.
+
+**Notifications:** the menu bar app checks your assigned tickets every ten minutes and notifies you about new assignments and tickets due today. Click one and it opens in Jira.
+
+**Menu bar app:** no Dock icon, starts at login, one click to settings, refresh or Jira.
+
+---
+
+## Screenshots
+
+| Jira Blue | Midnight |
+|---|---|
+| ![Jira Blue](docs/images/theme-jiraBlue.png) | ![Midnight](docs/images/theme-midnight.png) |
+
+| Forest | Sunset |
+|---|---|
+| ![Forest](docs/images/theme-forest.png) | ![Sunset](docs/images/theme-sunset.png) |
+
+| Large, grouped by status | Small summary | Native macOS look |
+|---|---|---|
+| ![Large](docs/images/size-large-grouped.png) | ![Small](docs/images/size-small.png) | ![Native](docs/images/native-dark.png) |
+
+![Extra large](docs/images/size-xl.png)
+
+All screenshots use made-up tickets. `tools/snapshots/render.sh` regenerates them.
+
+---
+
+## Install
+
+You need a Mac on macOS 15 or later, Xcode, and a Jira Cloud account.
+
+1. Install the project generator: `brew install xcodegen`
+2. In `project.yml`, replace `DEVELOPMENT_TEAM` with your own team ID and change `com.local.jirawidget.k7q2x9` (in the targets and entitlements) to a bundle ID that is unique to you. A free Apple ID works.
+3. Run `xcodegen generate`, open `JiraWidget.xcodeproj`, and run the `JiraWidget` scheme.
+4. Open Settings from the menu bar icon and enter your Jira site, your email and an [API token](https://id.atlassian.com/manage-profile/security/api-tokens). Press *Test connection*, then *Save*.
+5. Right-click the desktop, choose *Edit Widgets*, search for Jira and drag it out. Right-click it and choose *Edit Widget* to set the JQL.
+
+### Without an Apple Developer account
+
+`scripts/build-sideload.sh` builds `dist/JiraWidget.zip`, an ad-hoc signed copy for Apple Silicon Macs that you can hand to someone else.
+
+1. Unzip it and move `JiraWidget.app` to `/Applications`.
+2. Right-click, choose *Open*, then *Open* again. If macOS says the app is damaged, run `xattr -cr /Applications/JiraWidget.app` and try once more.
+3. Continue from step 4 above.
+
+> **Note on the sideload build:** Keychain sharing between the app and the widget needs an Apple-signed build, so this version keeps your login in `~/Library/Application Support/JiraWidget/credentials.json` instead (folder `0700`, file `0600`). That is a plain file readable by your user account, which is weaker than the Keychain. The build is also experimental: I have verified its signature and entitlements, but not yet that macOS lists the widget on every setup.
+
+---
+
+## How it works
+
+```
+ menu bar app ── saves login ──▶ Keychain (or private file, sideload build)
+                                      │
+ WidgetKit extension ◀── reads ───────┘
+        │
+        ├── POST /rest/api/3/search/jql          your JQL, bounded
+        ├── POST /rest/api/3/search/approximate-count   the header count
+        └── POST /rest/api/3/issue/{key}/transitions    quick status change
+```
+
+The logic lives in `JiraKit`, a plain Swift package with its own tests: the Jira client, JQL handling, sorting and grouping, paging,
+the notification planner and the credential store. The widget and the app are thin SwiftUI layers on top of it.
+
+- Widgets reload every 15 minutes, or at once from the menu bar's *Refresh Widgets*.
+- Tapping a ticket goes through the app, which only forwards links on your own Jira site to the browser.
+- The sparkline on summary cards is built from the counts the widget sees on each refresh, so it fills in over time.
+- Avatars are downloaded by the widget itself; your login is only ever sent to your own Jira host, never to an avatar host.
+
+---
+
+## Development
+
+```bash
+swift test --package-path JiraKit      # 66 tests
+xcodegen generate                      # after adding or removing files
+tools/snapshots/render.sh              # README images from sample tickets
+```
+
+If macOS keeps showing an old set of widget sizes or options, raise `CURRENT_PROJECT_VERSION` in `project.yml`: macOS caches widget
+descriptions per build number.
+
+---
+
+## Status
+
+Working on Jira Cloud. Not covered yet: Jira Server and Data Center, Intel Macs for the sideload build, and any
+widget that changes more than a ticket's status. Quick status change and notifications have unit tests, but I have not exercised them
+against every Jira workflow, so try quick status change on a throwaway ticket first.
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).

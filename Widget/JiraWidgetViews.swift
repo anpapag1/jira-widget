@@ -6,7 +6,9 @@ private let utc = TimeZone(identifier: "UTC")!
 
 struct JiraWidgetView: View {
     let entry: JiraEntry
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    @Environment(\.familyOverride) private var familyOverride
+    private var family: WidgetFamily { familyOverride ?? widgetFamily }
     @Environment(\.widgetRenderingMode) private var renderingMode
     private var accented: Bool { renderingMode != .fullColor }
 
@@ -185,7 +187,7 @@ struct JiraWidgetView: View {
                     .scaledToFill().frame(width: size, height: size).clipShape(Circle())
             } else if let a = i.assigneeInitials {
                 Text(a).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Color.white)
-                    .frame(width: size, height: size).background(pal.blue, in: Circle())
+                    .frame(width: size, height: size).background(pal.avatar, in: Circle())
             } else {
                 Image(systemName: "person.crop.circle.dashed").font(.system(size: size * 0.9))
                     .foregroundStyle(pal.subtle).frame(width: size, height: size)

@@ -7,7 +7,9 @@ private let utc = TimeZone(identifier: "UTC")!
 /// Standard macOS widget styling: system fonts, semantic colors, vibrancy and accent tinting.
 struct NativeWidgetView: View {
     let entry: JiraEntry
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    @Environment(\.familyOverride) private var familyOverride
+    private var family: WidgetFamily { familyOverride ?? widgetFamily }
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var roomy: Bool { family.isRoomy }
